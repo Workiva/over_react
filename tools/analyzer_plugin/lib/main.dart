@@ -27,6 +27,27 @@ import 'package:over_react_analyzer_plugin/src/diagnostic/style_value_diagnostic
 import 'package:over_react_analyzer_plugin/src/diagnostic/unsafe_required_prop_access.dart';
 import 'package:over_react_analyzer_plugin/src/diagnostic/variadic_children.dart';
 import 'package:over_react_analyzer_plugin/src/diagnostic/variadic_children_with_keys.dart';
+import 'package:over_react_analyzer_plugin/src/fix/arrow_function_prop_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/callback_ref_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/consumed_props_return_value_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/create_ref_usage_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/duplicate_prop_cascade_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/forward_only_dom_props_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/incorrect_doc_comment_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/invalid_child_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/link_target_without_rel_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/missing_cascade_parens_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/missing_required_prop_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/non_defaulted_prop_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/proptypes_return_value_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/render_return_value_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/string_ref_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/style_value_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/style_value_property_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/unsafe_required_prop_access_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/iterator_key_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/variadic_children_fix.dart';
+import 'package:over_react_analyzer_plugin/src/fix/variadic_children_with_keys_fix.dart';
 
 final plugin = OverReactPlugin();
 
@@ -63,5 +84,30 @@ class OverReactPlugin extends Plugin {
     registry.registerWarningRule(NonDefaultedPropRule());
     registry.registerWarningRule(CreateRefUsageRule());
     registry.registerWarningRule(UnsafeRequiredPropAccessRule());
+
+    // Quick fixes
+    registry.registerFixForRule(ArrowFunctionPropCascadeRule.code, ArrowFunctionPropCascadeFix.new);
+    registry.registerFixForRule(CallbackRefRule.code, CallbackRefFix.new);
+    registry.registerFixForRule(ConsumedPropsReturnValueRule.code, ConsumedPropsReturnValueFix.new);
+    registry.registerFixForRule(CreateRefUsageRule.code, CreateRefUsageFix.new);
+    registry.registerFixForRule(DuplicatePropCascadeRule.code, DuplicatePropCascadeFix.new);
+    registry.registerFixForRule(ForwardOnlyDomPropsToDomBuildersRule.code, ForwardOnlyDomPropsFix.new);
+    registry.registerFixForRule(IncorrectDocCommentLocationRule.code, IncorrectDocCommentFix.new);
+    registry.registerFixForRule(InvalidChildRule.code, InvalidChildFix.new);
+    registry.registerFixForRule(LinkTargetUsageWithoutRelRule.code, LinkTargetWithoutRelFix.new);
+    registry.registerFixForRule(MissingCascadeParensRule.code, MissingCascadeParensFix.new);
+    registry.registerFixForRule(MissingRequiredPropRule.lateRequiredCode, MissingRequiredPropFix.new);
+    registry.registerFixForRule(MissingRequiredPropRule.annotationRequiredCode, MissingRequiredPropFix.new);
+    registry.registerFixForRule(NonDefaultedPropRule.code, NonDefaultedPropFix.new);
+    registry.registerFixForRule(PropTypesReturnValueRule.code, PropTypesReturnValueFix.new);
+    registry.registerFixForRule(RenderReturnValueRule.invalidTypeErrorCode, RenderReturnValueAddInvocationFix.new);
+    registry.registerFixForRule(RenderReturnValueRule.preferNullOverFalseErrorCode, RenderReturnValueFalseToNullFix.new);
+    registry.registerFixForRule(StringRefRule.code, StringRefFix.new);
+    registry.registerFixForRule(StyleValueRule.propertyCode, StyleValuePropertyFix.new);
+    registry.registerFixForRule(StyleValueRule.code, StyleValueFix.new);
+    registry.registerFixForRule(UnsafeRequiredPropAccessRule.code, UnsafeRequiredPropAccessFix.new);
+    registry.registerFixForRule(VariadicChildrenRule.code, VariadicChildrenFix.new);
+    registry.registerFixForRule(VariadicChildrenWithKeysRule.code, VariadicChildrenWithKeysFix.new);
+    registry.registerFixForRule(IteratorKeyRule.code, IteratorKeyListLiteralFix.new);
   }
 }
