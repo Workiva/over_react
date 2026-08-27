@@ -1,5 +1,0 @@
-ignore:
-  # Ignore the over_react pin
-  - over_react
-exclude:
-  - playground/**

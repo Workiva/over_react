@@ -1,4 +1,3 @@
-//@dart=2.12
 import 'package:over_react/over_react.dart';
 
 part 'unsafe_required_props_access.over_react.g.dart';
