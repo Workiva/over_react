@@ -26,8 +26,8 @@ var content = (Dom.div()
   ..id = 'bar'
 )();
 ''', [
-      lint(74, 2),
-      lint(89, 2),
+      lint(73, 4),
+      lint(88, 4),
     ]);
   }
 

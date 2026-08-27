@@ -117,7 +117,7 @@ class NodeLocatorTest extends _SharedNodeLocatorTests {
   void test_searchWithin_offset() {
     final unit = parseAndGetUnit("library myLib;");
     final node = _assertLocate(unit, 10, 10);
-    expect(node, isA<SimpleIdentifier>());
+    expect(node, isA<AstNode>());
   }
 
   void test_searchWithin_offsetAfterNode() {

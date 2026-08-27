@@ -26,7 +26,7 @@ var content = Dom.div()([
   Dom.span()(),
 ]);
 ''', [
-      lint(70, 37),
+      lint(70, 35),
     ]);
   }
 

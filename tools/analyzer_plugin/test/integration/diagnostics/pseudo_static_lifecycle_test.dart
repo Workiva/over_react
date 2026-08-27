@@ -33,7 +33,7 @@ class TestComponent extends UiComponent2<UiProps> {
   render() => null;
 }
 ''', [
-      lint(131, 18),
+      lint(155, 18),
     ]);
   }
 

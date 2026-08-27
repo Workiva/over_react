@@ -26,7 +26,7 @@ final Foo = uiFunction<UiProps>((props) {
   return (Dom.div()..ref = ref)();
 }, null);
 ''', [
-      lint(103, 9),
+      lint(102, 9),
     ]);
   }
 

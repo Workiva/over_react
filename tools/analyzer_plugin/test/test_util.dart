@@ -94,10 +94,18 @@ abstract class UiProps implements Map<dynamic, dynamic> {
   void modifyProps(dynamic modifier) {}
   void addUnconsumedProps(dynamic props, dynamic consumedProps) {}
   void addUnconsumedDomProps(dynamic props, dynamic consumedProps) {}
+
+  dynamic call([c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]) => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 abstract class UiComponent2<T extends UiProps> {
   T get props;
+  dynamic get defaultProps => null;
+  dynamic get propTypes => null;
+  static dynamic getDerivedStateFromProps(dynamic nextProps, dynamic prevState) => null;
   dynamic render();
   T newProps();
   T newState();
@@ -107,6 +115,9 @@ abstract class UiComponent2<T extends UiProps> {
   dynamic typedStateFactoryJs(dynamic input);
   dynamic keyForProp(dynamic key);
   List<dynamic> get consumedProps;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 abstract class UiStatefulComponent2<T extends UiProps, S extends UiState> extends UiComponent2<T> {
@@ -129,8 +140,6 @@ mixin UbiquitousDomPropsMixin on UiProps {}
 ''')
       ..addFile('lib/src/component_declaration/function_component.dart', r'''
 import 'component_base.dart';
-
-typedef UiFactory<T extends UiProps> = T Function();
 
 UiFactory<T> uiFunction<T extends UiProps>(
   dynamic Function(T props) functionComponent, [
@@ -156,6 +165,8 @@ class Dom {
 }
 
 class DomProps extends UiProps {
+  dynamic call([c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]) => null;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }

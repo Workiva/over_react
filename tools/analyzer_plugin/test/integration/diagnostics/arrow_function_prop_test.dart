@@ -21,12 +21,14 @@ class ArrowFunctionPropCascadeRuleTest extends OverReactAnalysisRuleTest {
     await assertDiagnostics(r'''
 import 'package:over_react/over_react.dart';
 
+dynamic someValue = 'hello';
+
 var content = (Dom.button()
-  ..onClick = (event) => content
+  ..onClick = (event) => someValue
   ..id = 'foo'
 )();
 ''', [
-      lint(79, 29),
+      lint(118, 20),
     ]);
   }
 
@@ -45,8 +47,10 @@ var content = (Dom.button()
     await assertNoDiagnostics(r'''
 import 'package:over_react/over_react.dart';
 
+dynamic someValue = 'hello';
+
 var content = (Dom.button()
-  ..onClick = ((event) => content)
+  ..onClick = ((event) => someValue)
   ..id = 'foo'
 )();
 ''');
