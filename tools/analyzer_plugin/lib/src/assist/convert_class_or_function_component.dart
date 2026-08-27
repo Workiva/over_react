@@ -45,9 +45,9 @@ class ConvertClassOrFunctionComponentAssistContributor extends AssistContributor
   Future<void> _tryConvertClassComponent(ClassDeclaration closestClass) async {
     // todo use over_react builders' boilerplate parsing to get the associated factory and config instead of this logic
 
-    if (!closestClass.name.lexeme.endsWith('Component')) return;
+    if (!closestClass.namePart.typeName.lexeme.endsWith('Component')) return;
 
-    final name = closestClass.name.lexeme.substring(0, closestClass.name.lexeme.length - 'Component'.length);
+    final name = closestClass.namePart.typeName.lexeme.substring(0, closestClass.namePart.typeName.lexeme.length - 'Component'.length);
     final generatedFactoryConfigName = '_\$${name}Config';
 
     final factory = node
@@ -65,7 +65,7 @@ class ConvertClassOrFunctionComponentAssistContributor extends AssistContributor
 
     // todo migrate defaults?
 
-    final render = closestClass.members.whereType<MethodDeclaration>().firstWhereOrNull((m) => m.name.lexeme == 'render');
+    final render = closestClass.body.members.whereType<MethodDeclaration>().firstWhereOrNull((m) => m.name.lexeme == 'render');
     if (render == null) return;
 
     final renderBody = render.body;
@@ -87,7 +87,7 @@ class ConvertClassOrFunctionComponentAssistContributor extends AssistContributor
       newRenderSource = getSource(renderBody.offset, renderBody.end);
     }
 
-    final otherMethodsSources = closestClass.members
+    final otherMethodsSources = closestClass.body.members
         .where((member) => member != render)
         // Add indentation since `.offset` won't include it.
         // Assume it's two spaces since it should always be, and getting the actual indent is more effort.
@@ -158,8 +158,8 @@ class ConvertClassOrFunctionComponentAssistContributor extends AssistContributor
       final insertionLocation = (node
                   .thisOrAncestorOfType<CompilationUnit>()
                   ?.declarations
-                  .whereType<NamedCompilationUnitMember>()
-                  .firstWhereOrNull((element) => element.name.lexeme == propsClassName) ??
+                  .whereType<ClassDeclaration>()
+                  .firstWhereOrNull((element) => element.namePart.typeName.lexeme == propsClassName) as CompilationUnitMember? ??
               factoryInitializer.thisOrAncestorOfType<CompilationUnitMember>()!)
           .end;
 

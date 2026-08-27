@@ -331,7 +331,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         return; // Handled
       }
       // We'll do our best effort to find it, complain otherwise.
-      final declaration = callback.staticElement?.declaration;
+      final declaration = callback.element;
       if (declaration == null) {
         // If it's not in scope, we don't care.
         return; // Handled
@@ -424,7 +424,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
     final componentOrCustomHookFunction = componentOrCustomHookFunctionBody?.parentExpression;
     assert(componentOrCustomHookFunction == null || componentOrCustomHookFunction != callbackFunction);
 
-    final componentOrCustomHookFunctionElement = componentOrCustomHookFunction?.declaredElement;
+    final componentOrCustomHookFunctionElement = componentOrCustomHookFunction?.declaredFragment?.element;
 
     debug(() => 'componentOrCustomHookFunctionElement: ${componentOrCustomHookFunctionElement?.debugString}',
         componentOrCustomHookFunction?.offset ?? 0);
@@ -450,7 +450,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
       final initializer = variable.initializer;
       if (initializer == null) return false;
       final initializerTargetElement =
-          getSimpleTargetAndPropertyName(initializer, allowMethodInvocation: false)?.item1.staticElement;
+          getSimpleTargetAndPropertyName(initializer, allowMethodInvocation: false)?.item1.element;
 
       return initializerTargetElement != null && isProps(initializerTargetElement);
     }
@@ -481,7 +481,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
     // False for everything else.
     bool isStableKnownHookValue(Identifier reference) {
       VariableDeclaration? lookUpVariableDeclarationForReference() {
-        final referenceElement = reference.staticElement;
+        final referenceElement = reference.element;
         return referenceElement == null
             ? null
             : lookUpDeclaration(referenceElement, reference.root)?.tryCast<VariableDeclaration>();
@@ -581,7 +581,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
       for (final referenceUnion in referencedElements) {
         if (referenceUnion.switchCase(
           (identifier) =>
-              isDeclaredInPureScope(identifier.staticElement!) &&
+              isDeclaredInPureScope(identifier.element!) &&
               // Stable values are fine though,
               // although we won't check functions deeper.
               !memoizedIsStableKnownHookValue(identifier),
@@ -615,7 +615,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
     // but we can process all descendant references regardless of scope in one go.
     for (final referenceUnion in resolvedReferencesWithin(callbackFunction)) {
       // debug(
-      //     'reference.staticElement.ancestors: \n${prettyPrint(reference.staticElement.ancestors.map(elementDebugString).toList())}',
+      //     'reference.element.ancestors: \n${prettyPrint(reference.element.ancestors.map(elementDebugString).toList())}',
       //     reference);
 
       // If this reference is not resolved or it is not declared in a pure
@@ -625,7 +625,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
       // this is also necessary to filter out references to properties on object.
 
       final referenceElement = referenceUnion.switchCase(
-        (identifier) => identifier.staticElement,
+        (identifier) => identifier.element,
         (namedType) => namedType.element,
       );
       if (referenceElement == null) continue;
@@ -681,7 +681,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         // NamedType case. This is for references to generic type parameters
         // (references to other types will get filtered out by the isDeclaredInPureScope check above).
         (reference) {
-          dependency = reference.nameLexeme;
+          dependency = reference.name.lexeme;
           // These aren't possible for type annotations.
           isStable = false;
           isUsedAsCascadeTarget = false;
@@ -717,7 +717,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         // Let's see if we can find a .current assignment.
         var foundCurrentAssignment = false;
         // This only finds references in the same file, but that's okay for our purposes.
-        for (final reference in allResolvedReferencesTo(reference.staticElement!, reference.root)) {
+        for (final reference in allResolvedReferencesTo(reference.element!, reference.root)) {
           final parent = reference.parent;
           if (parent != null &&
               // ref.current
@@ -934,7 +934,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
             maybeID = (maybeID as PrefixedIdentifier).prefix;
           }
         }
-        final enclosingElement = maybeID.tryCast<Identifier>()?.staticElement?.enclosingElement;
+        final enclosingElement = maybeID.tryCast<Identifier>()?.element?.enclosingElement;
         final isDeclaredInComponent =
             enclosingElement != null && enclosingElement == componentOrCustomHookFunctionElement;
 
@@ -942,7 +942,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         declaredDependencies.add(_DeclaredDependency(
           declaredDependency,
           declaredDependencyNode,
-          debugEnclosingElement: maybeID.tryCast<Identifier>()?.staticElement?.enclosingElement,
+          debugEnclosingElement: maybeID.tryCast<Identifier>()?.element?.enclosingElement,
         ));
 
         if (!isDeclaredInComponent) {
@@ -1307,7 +1307,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         return usedDep.references.any((union) {
           return union.switchCase(
             (ref) {
-              final element = ref.staticElement;
+              final element = ref.element;
               if (element != null && isPropVariable(element)) {
                 // foo()
                 if (ref.parent.tryCast<InvocationExpression>()?.function == ref) {
@@ -1399,7 +1399,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
                   );
                 } else {
                   // Recommend an inline reducer if it's a prop.
-                  final referenceElement = reference.staticElement;
+                  final referenceElement = reference.element;
                   if (referenceElement != null && (isProps(referenceElement) || isPropVariable(referenceElement))) {
                     setStateRecommendation = _SetStateRecommendation(
                       missingDep: missingDep,
@@ -1526,10 +1526,10 @@ class _ExhaustiveDepsVisitor extends GeneralizingAstVisitor<void> {
       return;
     }
 
-    final callback = node.argumentList.arguments.elementAtOrNull(callbackIndex);
+    final callback = node.argumentList.arguments.elementAtOrNull(callbackIndex)?.argumentExpression;
     final reactiveHook = node.function;
     final reactiveHookName = getNodeWithoutReactNamespace(reactiveHook).toSource();
-    final declaredDependenciesNode = node.argumentList.arguments.elementAtOrNull(callbackIndex + 1);
+    final declaredDependenciesNode = node.argumentList.arguments.elementAtOrNull(callbackIndex + 1)?.argumentExpression;
     final isEffect = RegExp(r'Effect($|[^a-z])').hasMatch(reactiveHookName);
 
     onReactiveHookCallback(ReactiveHookCallbackInfo(
@@ -1581,7 +1581,7 @@ class _Dependency {
 class _RefInEffectCleanup {
   final Identifier reference;
 
-  /// [reference].staticElement, but stored as a separate non-nullable field.
+  /// [reference].element, but stored as a separate non-nullable field.
   final Element referenceElement;
 
   _RefInEffectCleanup({required this.reference, required this.referenceElement});
@@ -1595,7 +1595,7 @@ class _RefInEffectCleanup {
 Iterable<Union<Identifier, NamedType>> resolvedReferencesWithin(AstNode node) sync* {
   for (final descendant in allDescendants(node)) {
     if (descendant is Identifier) {
-      if (descendant.staticElement != null) {
+      if (descendant.element != null) {
         yield Union.a(descendant);
       }
     } else if (descendant is NamedType) {
@@ -1813,7 +1813,7 @@ class _DeclaredDependency {
 }
 
 extension on Element {
-  String get debugString => '$runtimeType<$id, ${getDisplayString(withNullability: false)}>';
+  String get debugString => '$runtimeType<$id, ${displayString()}>';
 }
 
 // The meat of the logic.
@@ -1981,7 +1981,7 @@ _Recommendations collectRecommendations({
 String? getConstructionExpressionType(Expression node) {
   if (node is InstanceCreationExpression) {
     if (node.isConst) return null;
-    return node.constructorName.type.nameLexeme;
+    return node.constructorName.type.name.lexeme;
   } else if (node is ListLiteral) {
     return _DepType.list;
   } else if (node is SetOrMapLiteral) {
@@ -2034,7 +2034,7 @@ List<_Construction> scanForConstructions({
     for (final reference in allResolvedReferencesTo(declarationElement, declaration.root)) {
       final parent = reference.parent;
       // TODO(greg) make sure there aren't edge cases here
-      if (parent is Declaration && parent.declaredElement == declarationElement) continue;
+      if (parent is Declaration && parent.declaredFragment?.element == declarationElement) continue;
       if (!callbackNode.containsRangeOf(reference)) {
         // This reference is outside the Hook callback.
         // It can only be legit if it's the deps array.
@@ -2048,7 +2048,7 @@ List<_Construction> scanForConstructions({
 
   return declaredDependencies
       .map<_Construction?>((dep) {
-        final declarationElement = dep.node.tryCast<Identifier>()?.staticElement;
+        final declarationElement = dep.node.tryCast<Identifier>()?.element;
         if (declarationElement == null) return null;
 
         final declaration = lookUpDeclaration(declarationElement, dep.node.root);
@@ -2278,8 +2278,8 @@ class UnsupportedNodeTypeException implements Exception {
 AstNode getNodeWithoutReactNamespace(Expression node) {
   bool isPrefixedOverReactApi({required Identifier prefix, required Identifier identifier}) {
     // Assume unresolved calls are from over_react.
-    return (prefix.staticElement == null || prefix.staticElement is PrefixElement) &&
-        (identifier.staticElement?.isDeclaredInPackage('over_react') ?? true);
+    return (prefix.element == null || prefix.element is PrefixElement) &&
+        (identifier.element?.isDeclaredInPackage('over_react') ?? true);
   }
 
   if (node is PrefixedIdentifier) {

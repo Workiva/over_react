@@ -36,7 +36,7 @@ class ForwardedProps {
     if (forwardingConfig == null) return false;
 
     // Handle legacy classes being passed in.
-    if (propsClass.name.startsWith(r'_$')) {
+    if ((propsClass.name ?? '').startsWith(r'_$')) {
       // Look up the companion and use that instead, since that's what will be referenced in the forwarding config.
       // E.g., for `_$FooProps`, find `FooProps`, since consumers will be using `FooProps` when setting up prop forwarding.
       final companion = propsClassBeingForwarded.thisAndAllSuperInterfaces
@@ -84,29 +84,31 @@ ForwardedProps? computeForwardedProps(FluentComponentUsage usage) {
 
     final isAddAllOrAddProps = methodName == 'addProps' || methodName == 'addAll';
 
+    final argExpr = arg?.argumentExpression;
+
     // ..addProps(props)
-    if (isAddAllOrAddProps && arg != null && isPropsFromRender(arg)) {
-      final propsType = arg.staticType?.typeOrBound.tryCast<InterfaceType>()?.element;
+    if (isAddAllOrAddProps && argExpr != null && isPropsFromRender(argExpr)) {
+      final propsType = argExpr.staticType?.typeOrBound.tryCast<InterfaceType>()?.element;
       if (propsType != null) {
         return ForwardedProps(propsType, PropForwardingConfig.all(), invocation.node);
       }
     } else if (
         // ..addProps(props.getPropsToForward(...))
-        (isAddAllOrAddProps && arg is MethodInvocation && arg.methodName.name == 'getPropsToForward') ||
+        (isAddAllOrAddProps && argExpr is MethodInvocation && argExpr.methodName.name == 'getPropsToForward') ||
             // ..modifyProps(props.addPropsToForward(...))
-            (methodName == 'modifyProps' && arg is MethodInvocation && arg.methodName.name == 'addPropsToForward')) {
-      final realTarget = arg.realTarget;
+            (methodName == 'modifyProps' && argExpr is MethodInvocation && argExpr.methodName.name == 'addPropsToForward')) {
+      final realTarget = argExpr.realTarget;
       if (realTarget != null && isPropsFromRender(realTarget)) {
         final propsType = realTarget.staticType?.typeOrBound.tryCast<InterfaceType>()?.element;
         if (propsType != null) {
-          return ForwardedProps(propsType, parsePropsToForwardMethodArgs(arg.argumentList, propsType), invocation.node);
+          return ForwardedProps(propsType, parsePropsToForwardMethodArgs(argExpr.argumentList, propsType), invocation.node);
         }
       }
     } else if (
         // ..addProps(copyUnconsumedProps())
-        (isAddAllOrAddProps && arg is MethodInvocation && arg.methodName.name == 'copyUnconsumedProps') ||
+        (isAddAllOrAddProps && argExpr is MethodInvocation && argExpr.methodName.name == 'copyUnconsumedProps') ||
             // ..modifyProps(addUnconsumedProps)
-            (methodName == 'modifyProps' && arg is Identifier && arg.name == 'addUnconsumedProps')) {
+            (methodName == 'modifyProps' && argExpr is Identifier && argExpr.name == 'addUnconsumedProps')) {
       if (enclosingComponentPropsClass != null) {
         return ForwardedProps(
             enclosingComponentPropsClass, parseEnclosingClassComponentConsumedProps(usage.node), invocation.node);
@@ -114,9 +116,9 @@ ForwardedProps? computeForwardedProps(FluentComponentUsage usage) {
     } else if (
         // ..addUnconsumedProps(props, consumedProps)
         methodName == 'addUnconsumedProps') {
-      final consumedPropsArg = invocation.node.argumentList.arguments.elementAtOrNull(1);
-      if (arg != null && consumedPropsArg != null && isPropsFromRender(arg)) {
-        final propsType = arg.staticType?.typeOrBound.tryCast<InterfaceType>()?.element;
+      final consumedPropsArg = invocation.node.argumentList.arguments.elementAtOrNull(1)?.argumentExpression;
+      if (argExpr != null && consumedPropsArg != null && isPropsFromRender(argExpr)) {
+        final propsType = argExpr.staticType?.typeOrBound.tryCast<InterfaceType>()?.element;
         if (propsType != null) {
           return ForwardedProps(propsType, parseConsumedProps(consumedPropsArg), invocation.node);
         }
