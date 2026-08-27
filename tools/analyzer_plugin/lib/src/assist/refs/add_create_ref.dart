@@ -6,7 +6,6 @@ import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/pair.dart';
 import 'package:over_react_analyzer_plugin/src/component_usage.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic/analyzer_debug_helper.dart';
 import 'package:over_react_analyzer_plugin/src/fluent_interface_util.dart';
 import 'package:over_react_analyzer_plugin/src/indent_util.dart';
 import 'package:over_react_analyzer_plugin/src/util/ast_util.dart';
@@ -31,9 +30,8 @@ typedef CreateRefLinkedEditFn = void Function(
 void addUseOrCreateRef(
   DartFileEditBuilder builder,
   FluentComponentUsage usage,
-  ResolvedUnitResult result, {
-  AnalyzerDebugHelper? debug,
-}) {
+  ResolvedUnitResult result,
+) {
   const nameGroup = 'refName';
   const typeGroup = 'refType';
 

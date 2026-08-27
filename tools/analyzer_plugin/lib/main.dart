@@ -48,6 +48,12 @@ import 'package:over_react_analyzer_plugin/src/fix/unsafe_required_prop_access_f
 import 'package:over_react_analyzer_plugin/src/fix/iterator_key_fix.dart';
 import 'package:over_react_analyzer_plugin/src/fix/variadic_children_fix.dart';
 import 'package:over_react_analyzer_plugin/src/fix/variadic_children_with_keys_fix.dart';
+import 'package:over_react_analyzer_plugin/src/assist/add_props.dart';
+import 'package:over_react_analyzer_plugin/src/assist/convert_class_or_function_component.dart';
+import 'package:over_react_analyzer_plugin/src/assist/extract_component.dart';
+import 'package:over_react_analyzer_plugin/src/assist/refs/add_create_ref_assist.dart';
+import 'package:over_react_analyzer_plugin/src/assist/toggle_stateful.dart';
+import 'package:over_react_analyzer_plugin/src/assist/wrap_unwrap.dart';
 
 final plugin = OverReactPlugin();
 
@@ -109,5 +115,16 @@ class OverReactPlugin extends Plugin {
     registry.registerFixForRule(VariadicChildrenRule.code, VariadicChildrenFix.new);
     registry.registerFixForRule(VariadicChildrenWithKeysRule.code, VariadicChildrenWithKeysFix.new);
     registry.registerFixForRule(IteratorKeyRule.code, IteratorKeyListLiteralFix.new);
+
+    // Quick assists
+    registry.registerAssist(AddPropsAssist.new);
+    registry.registerAssist(AddUseOrCreateRefAssist.new);
+    registry.registerAssist(ConvertToFunctionComponentAssist.new);
+    registry.registerAssist(ConvertToClassComponentAssist.new);
+    registry.registerAssist(ExtractComponentAssist.new);
+    registry.registerAssist(ExtractStatefulComponentAssist.new);
+    registry.registerAssist(MakeStatefulAssist.new);
+    registry.registerAssist(MakeStatelessAssist.new);
+    registry.registerAssist(WrapInElementAssist.new);
   }
 }

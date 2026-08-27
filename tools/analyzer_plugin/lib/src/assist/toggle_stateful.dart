@@ -1,66 +1,36 @@
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer_plugin/protocol/protocol_generated.dart';
 import 'package:analyzer_plugin/utilities/assist/assist.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
-
 import 'package:collection/collection.dart' show IterableExtension;
-import 'package:over_react_analyzer_plugin/src/assist/contributor_base.dart';
 import 'package:over_react_analyzer_plugin/src/indent_util.dart';
 import 'package:over_react_analyzer_plugin/src/over_react_builder_parsing.dart' as orbp;
 import 'package:over_react_analyzer_plugin/src/util/boilerplate_assist_apis.dart';
-import 'package:over_react_analyzer_plugin/src/util/fix.dart';
 
-const _makeStatefulDesc = r'Make component stateful';
-// <editor-fold desc="Make Stateful Documentation Details">
-const _makeStatefulDetails = r'''
+class MakeStatefulAssist extends ResolvedCorrectionProducer with ComponentDeclarationAssistApi {
+  static const _assistKind = AssistKind('makeStateful', 30, 'Make component stateful');
 
-When the user's cursor is within the name of a `UiComponent2` class declaration, the assist can be 
-used to convert it to a `UiStatefulComponent2`, complete with an analogous `UiState` mixin.
-
-''';
-// </editor-fold>
-
-const _makeStatelessDesc = r'Make component stateless';
-// <editor-fold desc="Make Stateless Documentation Details">
-const _makeStatelessDetails = r'''
-
-When the user's cursor is within the name of a `UiStatefulComponent2` class declaration, the assist can be 
-used to convert it to a `UiComponent2`, removing the analogous `UiState` mixin / class.
-
-''';
-// </editor-fold>
-
-class ToggleComponentStatefulness extends AssistContributorBase with ComponentDeclarationAssistApi {
-  static const int statefulAssistPriority = 30;
-  @DocsMeta(_makeStatefulDesc, details: _makeStatefulDetails)
-  static const makeStateful = AssistKind('makeStateful', statefulAssistPriority, _makeStatefulDesc);
-  @DocsMeta(_makeStatelessDesc, details: _makeStatelessDetails)
-  static const makeStateless = AssistKind('makeStateless', statefulAssistPriority, _makeStatelessDesc);
-
-  /// The counterpart base component class that will replace the current one.
-  ///
-  /// e.g "UiComponent2" / "UiStatefulComponent2", "FluxUiComponent2" / "FluxUiStatefulComponent2"
-  String? newComponentBaseClass;
+  MakeStatefulAssist({required super.context});
 
   @override
-  Future<void> computeAssists(DartAssistRequest request, AssistCollector collector) async {
-    await super.computeAssists(request, collector);
-    if (!setupCompute() || !initializeAssistApi(request.result.content)) return;
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
 
-    newComponentBaseClass = _getNewBase(componentSupertypeNode.name.lexeme);
+  @override
+  AssistKind get assistKind => _assistKind;
 
-    // If there is no known corresponding base class, short circuit.
+  @override
+  Future<void> compute(ChangeBuilder builder) async {
+    if (!initializeAssistApi(unitResult.content)) return;
+
+    final newComponentBaseClass = _getNewBase(componentSupertypeNode.name.lexeme);
     if (newComponentBaseClass == null) return;
 
-    if (state != null) {
-      await _removeStatefulness();
-    } else {
-      await _addStatefulness();
-    }
-  }
+    // Only offer "make stateful" when the component is stateless
+    if (state != null) return;
 
-  Future<void> _addStatefulness() async {
-    final sourceChange = await buildFileEdit(request.result, (builder) {
+    await builder.addDartFileEdit(file, (editBuilder) {
       final defaultProps = componentDeclaration!.component.nodeHelper.members.firstWhereOrNull((member) {
         return member is MethodDeclaration && member.declaredFragment?.element.name == 'defaultProps';
       });
@@ -71,59 +41,73 @@ class ToggleComponentStatefulness extends AssistContributorBase with ComponentDe
           ? componentSourceFile.getOffsetForLineAfter(defaultProps.end)
           : componentSourceFile.getOffsetForLineAfter(componentDeclaration!.component.nodeHelper.node.offset);
 
-      builder.addInsertion(insertionOffset, (builder) {
-        if (defaultProps != null) builder.write('\n');
-        builder.write('$indent@override');
-        builder.write('\n${indent}get initialState => (newState());\n');
-        builder.write(!componentSourceFile.hasEmptyLineAfter(insertionOffset) ? '\n' : '');
+      editBuilder.addInsertion(insertionOffset, (editBuilder) {
+        if (defaultProps != null) editBuilder.write('\n');
+        editBuilder.write('$indent@override');
+        editBuilder.write('\n${indent}get initialState => (newState());\n');
+        editBuilder.write(!componentSourceFile.hasEmptyLineAfter(insertionOffset) ? '\n' : '');
       });
 
-      builder.addInsertion(componentSourceFile.getOffsetForLineAfter(props.either.nodeHelper.node.end), (builder) {
-        builder.write('\nmixin ${normalizedComponentName}State on UiState {}\n');
+      editBuilder.addInsertion(componentSourceFile.getOffsetForLineAfter(props.either.nodeHelper.node.end), (editBuilder) {
+        editBuilder.write('\nmixin ${normalizedComponentName}State on UiState {}\n');
       });
 
-      builder.addReplacement(range.node(componentSupertypeNode), (builder) {
-        builder.write('$newComponentBaseClass<${props.either.name.name}, ${normalizedComponentName}State>');
+      editBuilder.addReplacement(range.node(componentSupertypeNode), (editBuilder) {
+        editBuilder.write('$newComponentBaseClass<${props.either.name.name}, ${normalizedComponentName}State>');
       });
     });
-    sourceChange
-      ..message = makeStateful.message
-      ..id = makeStateful.id;
-    collector.addAssist(PrioritizedSourceChange(makeStateful.priority, sourceChange));
   }
+}
 
-  Future<void> _removeStatefulness() async {
-    final sourceChange = await buildFileEdit(request.result, (builder) {
+class MakeStatelessAssist extends ResolvedCorrectionProducer with ComponentDeclarationAssistApi {
+  static const _assistKind = AssistKind('makeStateless', 30, 'Make component stateless');
+
+  MakeStatelessAssist({required super.context});
+
+  @override
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
+
+  @override
+  AssistKind get assistKind => _assistKind;
+
+  @override
+  Future<void> compute(ChangeBuilder builder) async {
+    if (!initializeAssistApi(unitResult.content)) return;
+
+    final newComponentBaseClass = _getNewBase(componentSupertypeNode.name.lexeme);
+    if (newComponentBaseClass == null) return;
+
+    // Only offer "make stateless" when the component is stateful
+    if (state == null) return;
+
+    await builder.addDartFileEdit(file, (editBuilder) {
       final initialState = componentDeclaration!.component.nodeHelper.members.firstWhereOrNull((member) {
         return member is MethodDeclaration && member.declaredFragment?.element.name == 'initialState';
       });
 
-      builder.addDeletion(componentSourceFile.getEncompassingRangeFor(state!.either.nodeHelper.node));
+      editBuilder.addDeletion(componentSourceFile.getEncompassingRangeFor(state!.either.nodeHelper.node));
 
-      builder.addReplacement(range.node(componentSupertypeNode), (builder) {
-        builder.write('$newComponentBaseClass<${normalizedComponentName}Props>');
+      editBuilder.addReplacement(range.node(componentSupertypeNode), (editBuilder) {
+        editBuilder.write('$newComponentBaseClass<${normalizedComponentName}Props>');
       });
 
       if (initialState != null) {
         if (componentSourceFile.hasEmptyLineBefore(initialState.offset)) {
-          builder.addDeletion(componentSourceFile.getEncompassingRangeFor(initialState));
+          editBuilder.addDeletion(componentSourceFile.getEncompassingRangeFor(initialState));
         } else {
-          builder.addDeletion(componentSourceFile.getPreciseRangeFor(initialState));
+          editBuilder.addDeletion(componentSourceFile.getPreciseRangeFor(initialState));
         }
       }
     });
-    sourceChange
-      ..message = makeStateless.message
-      ..id = makeStateless.id;
-    collector.addAssist(PrioritizedSourceChange(makeStateless.priority, sourceChange));
   }
+}
 
-  String? _getNewBase(String oldBase) {
-    const baseMapping = {
-      'UiComponent2': 'UiStatefulComponent2',
-      'FluxUiComponent2': 'FluxUiStatefulComponent2',
-    };
+String? _getNewBase(String oldBase) {
+  const baseMapping = {
+    'UiComponent2': 'UiStatefulComponent2',
+    'FluxUiComponent2': 'FluxUiStatefulComponent2',
+  };
 
-    return baseMapping[oldBase] ?? baseMapping.keys.firstWhereOrNull((key) => baseMapping[key] == oldBase);
-  }
+  return baseMapping[oldBase] ?? baseMapping.keys.firstWhereOrNull((key) => baseMapping[key] == oldBase);
 }
