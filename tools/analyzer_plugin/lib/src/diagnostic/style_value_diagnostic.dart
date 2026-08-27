@@ -1,74 +1,36 @@
+import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:over_react_analyzer_plugin/src/component_usage.dart';
+import 'package:over_react_analyzer_plugin/src/rules/component_usage_rule.dart';
 import 'package:over_react_analyzer_plugin/src/util/ast_util.dart';
 
-const _desc = r'Do not use string CSS property values without specifying a unit.';
-// <editor-fold desc="Documentation Details">
-const _details = '''
+class StyleValueRule extends MultiComponentUsageRule {
+  StyleValueRule()
+      : super(
+          name: 'over_react_style_value',
+          description: r'Do not use string CSS property values without specifying a unit.',
+        );
 
-**ALWAYS** Use CSS property values that are strings _with_ units, or numbers _(in which case `px` will be inferred)_.
-
-**GOOD:**
-```
-@override
-render() {
-  return (Dom.div()..style = {'width': 80})(
-    'I am eighty pixels wide!',
-  );
-}
-```
-
-**GOOD:**
-```
-@override
-render() {
-  return (Dom.div()..style = {'width': '80px'})(
-    'I am also eighty pixels wide!',
-  );
-}
-```
-
-**BAD:**
-```
-@override
-render() {
-  return (Dom.div()..style = {'width': '80'})(
-    'I never rendered because of a ReactJS runtime error :(',
-  );
-}
-```
-
-''';
-// </editor-fold>
-
-class StyleValueDiagnostic extends ComponentUsageDiagnosticContributor {
-  @DocsMeta(_desc, details: _details)
-  static const code = DiagnosticCode(
+  static const code = LintCode(
     'over_react_style_missing_unit',
     'CSS property value is missing a unit, and will be ignored by React.',
-    AnalysisErrorSeverity.ERROR,
-    AnalysisErrorType.SYNTACTIC_ERROR,
-    correction: "Try adding a unit, or using a 'num' instead of 'String' (in which case 'px' will be inferred).",
+    severity: DiagnosticSeverity.ERROR,
+    correctionMessage: "Try adding a unit, or using a 'num' instead of 'String' (in which case 'px' will be inferred).",
   );
 
-  static final fixKind = FixKind(code.name, 200, "Convert to number (and treat as 'px')");
-
-  static const propertyCode = DiagnosticCode(
+  static const propertyCode = LintCode(
     'over_react_style_camel_case',
     'CSS properties must be camelCase, not kebab-case.',
-    AnalysisErrorSeverity.ERROR,
-    AnalysisErrorType.SYNTACTIC_ERROR,
+    severity: DiagnosticSeverity.ERROR,
   );
 
-  static final propertyFixKind = FixKind(propertyCode.name, 200, "Use camelCase property name: '{0}'");
+  @override
+  List<LintCode> get diagnosticCodes => [code, propertyCode];
 
   @override
-  List<DiagnosticCode> get codes => [code, propertyCode];
-
-  @override
-  computeErrorsForUsage(result, collector, usage) async {
-    // Collect these then iterate later to make keeping things async simpler
+  void checkComponentUsage(RuleContext context, FluentComponentUsage usage, InvocationExpression node) {
     final styleEntries = <MapLiteralEntry>[];
     for (final prop in usage.cascadedProps) {
       if (prop.name.name == 'style') {
@@ -81,53 +43,23 @@ class StyleValueDiagnostic extends ComponentUsageDiagnosticContributor {
       if (propertyName == null || _isCustomProperty(propertyName)) continue;
 
       if (propertyName.contains('-')) {
-        final camelCaseName = _spinalToCamelCase(propertyName);
-        await collector.addErrorWithFix(
-          propertyCode,
-          result.locationFor(entry.key),
-          fixKind: propertyFixKind,
-          fixMessageArgs: [camelCaseName],
-          computeFix: () => buildGenericFileEdit(result, (builder) {
-            builder.addSimpleReplacement(range.node(entry.key), _stringLiteral(camelCaseName));
-          }),
-        );
-      } else {
-        // TODO more name validation (style, sx)
+        reportAtNode(entry.key, diagnosticCode: propertyCode);
       }
 
       if (unitlessNumberStyles.contains(propertyName)) {
         continue;
       }
 
-      // Only worry about strings, since numbers get values
       final stringValue = getConstOrLiteralStringValueFrom(entry.value);
       if (stringValue == null) continue;
 
       if (num.tryParse(stringValue) != null) {
-        final location = result.locationFor(entry.value);
-        final errorArgs = [propertyName, stringValue];
-
-        // Don't suggest the change if this is an interpolated string,
-        // reference to constant variable, etc.
-        if (entry.value is SimpleStringLiteral) {
-          await collector.addErrorWithFix(
-            code,
-            location,
-            errorMessageArgs: errorArgs,
-            fixKind: fixKind,
-            computeFix: () => buildFileEdit(result, (builder) {
-              builder.addSimpleReplacement(range.node(entry.value), stringValue);
-            }),
-          );
-        } else {
-          collector.addError(code, location, errorMessageArgs: errorArgs);
-        }
+        reportAtNode(entry.value, diagnosticCode: code);
       }
     }
   }
 }
 
-// fixme use better/shared implementation
 String _spinalToCamelCase(String spinal) {
   final parts = spinal.split('-').toList();
   return parts[0] + parts.skip(1).map(capitalize).join('');
@@ -152,7 +84,6 @@ class _RecursiveMapLiteralEntryVisitor extends RecursiveAstVisitor<void> {
 
 bool _isCustomProperty(String propertyName) => propertyName.startsWith('--');
 
-// From React's CssProperty
 const unitlessNumberStyles = {
   'animationIterationCount',
   'borderImageOutset',
@@ -186,8 +117,6 @@ const unitlessNumberStyles = {
   'widows',
   'zIndex',
   'zoom',
-
-  // SVG-related properties
   'fillOpacity',
   'floodOpacity',
   'stopOpacity',
@@ -198,41 +127,7 @@ const unitlessNumberStyles = {
   'strokeWidth'
 };
 
-/// Returns [content] escaped and optionally quoted for use as a string literal
-/// in Dart source code.
-///
-/// If [content] is null, a string version of the the `null` literal will be
-/// returned instead.
 String _stringLiteral(String? content, {bool quote = true, bool useSingleQuote = true}) {
-  // Adapted from dart.convert library's JSON encoder:
-  // https://github.com/dart-lang/sdk/blob/1.12.0/sdk/lib/convert/json.dart#L565
-  //
-  //
-  // Copyright 2012, the Dart project authors. All rights reserved.
-  // Redistribution and use in source and binary forms, with or without
-  // modification, are permitted provided that the following conditions are
-  // met:
-  //     * Redistributions of source code must retain the above copyright
-  //       notice, this list of conditions and the following disclaimer.
-  //     * Redistributions in binary form must reproduce the above
-  //       copyright notice, this list of conditions and the following
-  //       disclaimer in the documentation and/or other materials provided
-  //       with the distribution.
-  //     * Neither the name of Google Inc. nor the names of its
-  //       contributors may be used to endorse or promote products derived
-  //       from this software without specific prior written permission.
-  // THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-  // "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-  // LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-  // A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-  // OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-  // SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-  // LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-  // DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-  // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-  // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-  // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
   if (content == null) {
     return 'null';
   }
@@ -270,7 +165,6 @@ String _stringLiteral(String? content, {bool quote = true, bool useSingleQuote =
     buffer.write(string);
   }
 
-  // ('0' + x) or ('a' + x - 10)
   int hexDigit(int x) => x < 10 ? 48 + x : 87 + x;
 
   if (quote) {

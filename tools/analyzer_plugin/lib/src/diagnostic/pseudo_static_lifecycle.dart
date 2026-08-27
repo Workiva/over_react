@@ -1,7 +1,10 @@
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:over_react_analyzer_plugin/src/diagnostic/visitors/non_static_reference_visitor.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
 
 const staticMethodNames = ['getDefaultProps', 'defaultProps', 'getDerivedStateFromProps', 'propTypes'];
 const allowedInstanceMembers = [
@@ -14,54 +17,60 @@ const allowedInstanceMembers = [
   'keyForProp',
 ];
 
-const _desc = r'Never reference instance members within ReactJS "static" lifecycle methods.';
-// <editor-fold desc="Documentation Details">
-const _details = '''
+class PseudoStaticLifecycleRule extends AnalysisRule {
+  PseudoStaticLifecycleRule()
+      : super(
+          name: 'over_react_pseudo_static_lifecycle',
+          description: r'Never reference instance members within ReactJS "static" lifecycle methods.',
+        );
 
-The ReactJS `defaultProps` and `propTypes` getters and `getDerivedStateFromProps` lifecycle methods are considered `static`.
-
-As opposed to being called on each component instance, these lifecycle methods are called on a special, 
-unmounted singleton of the component.  As a result, it's impossible to access fields or other information specific to
-the "current" component instance, and doing so an cause unexpected behavior and runtime errors.
-
-The only exceptions are the following instance members:
-
-```
-newProps
-newState
-typedPropsFactory
-typedPropsFactoryJs
-typedStateFactory
-typedStateFactoryJs
-keyForProp
-```
-
-''';
-// </editor-fold>
-
-class PseudoStaticLifecycleDiagnostic extends DiagnosticContributor {
-  @DocsMeta(_desc, details: _details)
-  static const code = DiagnosticCode(
+  static const code = LintCode(
     'over_react_pseudo_static_lifecycle',
     "Unsupported instance member used inside of '{0}', which should be treated as if it were 'static'."
         " Only super-calls and the following utility methods are allowed:"
         " 'newProps', 'newState', 'typedPropsFactory', 'typedStateFactory', 'keyForProp'.",
-    AnalysisErrorSeverity.ERROR,
-    AnalysisErrorType.STATIC_WARNING,
-    correction: "Try using only information provided in arguments"
+    severity: DiagnosticSeverity.ERROR,
+    correctionMessage: "Try using only information provided in arguments"
         " and converting any custom prop/state helper methods in use to be 'static'.",
   );
 
   @override
-  List<DiagnosticCode> get codes => [code];
+  LintCode get diagnosticCode => code;
 
   @override
-  computeErrors(result, collector) async {
-    // This is the return type even if it's not explicitly declared.
-    final visitor = LifecycleMethodVisitor();
-    result.unit.accept(visitor);
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _PseudoStaticLifecycleVisitor(this);
+    registry.addClassDeclaration(this, visitor);
+    registry.addMixinDeclaration(this, visitor);
+  }
+}
 
-    for (final reference in visitor.nonStaticReferences) {
+class _PseudoStaticLifecycleVisitor extends SimpleAstVisitor<void> {
+  _PseudoStaticLifecycleVisitor(this.rule);
+
+  final PseudoStaticLifecycleRule rule;
+
+  @override
+  void visitClassDeclaration(ClassDeclaration node) {
+    _checkMembers(node.body.members);
+  }
+
+  @override
+  void visitMixinDeclaration(MixinDeclaration node) {
+    _checkMembers(node.body.members);
+  }
+
+  void _checkMembers(List<ClassMember> members) {
+    final lifecycleVisitor = LifecycleMethodVisitor();
+    for (final member in members) {
+      if (member is MethodDeclaration && staticMethodNames.contains(member.name.lexeme)) {
+        final visitor = ReferenceVisitor();
+        member.body.accept(visitor);
+        lifecycleVisitor.nonStaticReferences.addAll(visitor.nonStaticReferences);
+      }
+    }
+
+    for (final reference in lifecycleVisitor.nonStaticReferences) {
       if (reference is SimpleIdentifier && allowedInstanceMembers.contains(reference.name)) {
         continue;
       }
@@ -74,19 +83,15 @@ class PseudoStaticLifecycleDiagnostic extends DiagnosticContributor {
         final parent = reference.parent;
         if (parent is MethodInvocation) {
           if (parent.methodName.name == enclosingMethodName.lexeme) {
-            // Ignore super-calls to same method
             continue;
           } else {
-            // Include the `super.`/`this.` in the error region
             offset = parent.offset;
             end = parent.methodName.end;
           }
         } else if (parent is PropertyAccess) {
           if (parent.propertyName.name == enclosingMethodName.lexeme) {
-            // Ignore super-calls to same getter
             continue;
           } else {
-            // Include the `super.`/`this.` in the error region
             offset = parent.offset;
             end = parent.end;
           }
@@ -96,10 +101,10 @@ class PseudoStaticLifecycleDiagnostic extends DiagnosticContributor {
       offset ??= reference.offset;
       end ??= reference.end;
 
-      collector.addError(
-        code,
-        result.location(offset: offset, end: end),
-        errorMessageArgs: [enclosingMethodName.lexeme],
+      rule.reportAtOffset(
+        offset,
+        end - offset,
+        arguments: [enclosingMethodName.lexeme],
       );
     }
   }
@@ -107,29 +112,4 @@ class PseudoStaticLifecycleDiagnostic extends DiagnosticContributor {
 
 class LifecycleMethodVisitor extends GeneralizingAstVisitor<void> {
   List<Expression> nonStaticReferences = [];
-
-  @override
-  void visitCompilationUnit(CompilationUnit node) {
-    node.visitChildren(this);
-  }
-
-  @override
-  void visitMixinDeclaration(MixinDeclaration node) {
-    _visitMembers(node.body.members);
-  }
-
-  @override
-  void visitClassDeclaration(ClassDeclaration node) {
-    _visitMembers(node.body.members);
-  }
-
-  void _visitMembers(List<ClassMember> members) {
-    for (final member in members) {
-      if (member is MethodDeclaration && staticMethodNames.contains(member.name.lexeme)) {
-        final visitor = ReferenceVisitor();
-        member.body.accept(visitor);
-        nonStaticReferences.addAll(visitor.nonStaticReferences);
-      }
-    }
-  }
 }

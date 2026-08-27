@@ -25,10 +25,54 @@ abstract class ComponentUsageRule extends AnalysisRule {
   }
 }
 
+abstract class MultiComponentUsageRule extends MultiAnalysisRule {
+  MultiComponentUsageRule({required super.name, required super.description});
+
+  void checkComponentUsage(
+    RuleContext context,
+    FluentComponentUsage usage,
+    InvocationExpression node,
+  );
+
+  @override
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
+    final visitor = _MultiComponentUsageRuleVisitor(this, context);
+    registry.addFunctionExpressionInvocation(this, visitor);
+    registry.addMethodInvocation(this, visitor);
+  }
+}
+
 class _ComponentUsageRuleVisitor extends SimpleAstVisitor<void> {
   _ComponentUsageRuleVisitor(this.rule, this.context);
 
   final ComponentUsageRule rule;
+  final RuleContext context;
+
+  @override
+  void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) {
+    _check(node);
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    _check(node);
+  }
+
+  void _check(InvocationExpression node) {
+    final usage = getComponentUsage(node);
+    if (usage != null) {
+      rule.checkComponentUsage(context, usage, node);
+    }
+  }
+}
+
+class _MultiComponentUsageRuleVisitor extends SimpleAstVisitor<void> {
+  _MultiComponentUsageRuleVisitor(this.rule, this.context);
+
+  final MultiComponentUsageRule rule;
   final RuleContext context;
 
   @override

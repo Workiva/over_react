@@ -1,67 +1,43 @@
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:over_react_analyzer_plugin/src/component_usage.dart';
+import 'package:over_react_analyzer_plugin/src/rules/component_usage_rule.dart';
 
-const _desc = r'Avoid setting props that map to invalid HTML element attributes.';
-// <editor-fold desc="Documentation Details">
-const _details = r'''
+class InvalidDomAttributeRule extends ComponentUsageRule {
+  InvalidDomAttributeRule()
+      : super(
+          name: 'over_react_invalid_dom_attribute',
+          description: r'Avoid setting props that map to invalid HTML element attributes.',
+        );
 
-**PREFER** to only set props on `Dom` components that produce valid HTML attributes.
-
-All OverReact `Dom` component builders show prop keys from `DomPropsMixin` in the autocompleted
-list of available prop setters. However, some of those props are only valid on certain types of elements. 
-
-**For example:**
-
-```
-// This will produce valid HTML.
-(Dom.textarea()..rows = 2)()
-
-// This will not.
-(Dom.div()..rows = 2)()
-```
-
-''';
-// </editor-fold>
-
-/// A diagnostic that warns when an HTML attribute set on an OverReact `Dom` component builder is invalid
-/// based on the `<attribute>: [<allowed_html_elems>]` schema found within [allowedHtmlElementsForAttribute].
-class InvalidDomAttributeDiagnostic extends ComponentUsageDiagnosticContributor {
-  @DocsMeta(_desc, details: _details)
-  static const code = DiagnosticCode(
+  static const code = LintCode(
     'over_react_invalid_dom_attribute',
     "'{0}' isn't a valid HTML attribute prop for the '{1}' HTML tag."
         " It may only be used on the following tags: {2}.",
-    AnalysisErrorSeverity.WARNING,
-    AnalysisErrorType.STATIC_WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   @override
-  List<DiagnosticCode> get codes => [code];
+  LintCode get diagnosticCode => code;
 
   @override
-  computeErrorsForUsage(result, collector, usage) async {
-    // todo support SVG icons
-    // Don't support SVG icons since we only have HTML element metadata.
+  void checkComponentUsage(RuleContext context, FluentComponentUsage usage, InvocationExpression node) {
     if (!usage.isDom || usage.isSvg) return;
 
     final nodeName = usage.domNodeName;
     if (nodeName == null) return;
 
-//    if (usage.isSvg && nodeName != 'svg') {
-//      nodeName = nodeName.replaceFirst(new RegExp(r'^svg'), '');
-//    }
-
     for (final prop in usage.cascadedProps) {
-      // If the prop name is prefixed with anything other than `dom` (e.g. `aria`), ignore it.
       final prefix = prop.prefix;
       if (prefix != null && prefix.name != 'dom') continue;
       final allowedElements = getAttributeMeta(prop.name.name);
       if (allowedElements == null) continue;
 
       if (!allowedElements.contains(nodeName)) {
-        collector.addError(
-          code,
-          result.locationFor(prop.name),
-          errorMessageArgs: [prop.name.name, nodeName, allowedElements],
+        reportAtNode(
+          prop.name,
+          arguments: [prop.name.name, nodeName, allowedElements],
         );
       }
     }
@@ -83,28 +59,13 @@ String _camelToSpinalCase(String camel) {
       .toLowerCase();
 }
 
-/// A map keyed with HTML attributes and iterable values of the HTML element names they are allowed on.
-///
-/// > See: [InvalidDomAttributeDiagnostic]
 const allowedHtmlElementsForAttribute = {
   'accept': ['form', 'input'],
   'accept-charset': ['form'],
   'action': ['form'],
   'align': [
-    'applet',
-    'caption',
-    'col',
-    'colgroup',
-    'hr',
-    'iframe',
-    'img',
-    'table',
-    'tbody',
-    'td',
-    'tfoot',
-    'th',
-    'thead',
-    'tr'
+    'applet', 'caption', 'col', 'colgroup', 'hr', 'iframe', 'img',
+    'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr'
   ],
   'allow': ['iframe'],
   'alt': ['applet', 'area', 'img', 'input'],
@@ -140,17 +101,8 @@ const allowedHtmlElementsForAttribute = {
   'enctype': ['form'],
   'for': ['label', 'output'],
   'form': [
-    'button',
-    'fieldset',
-    'input',
-    'keygen',
-    'label',
-    'meter',
-    'object',
-    'output',
-    'progress',
-    'select',
-    'textarea'
+    'button', 'fieldset', 'input', 'keygen', 'label', 'meter',
+    'object', 'output', 'progress', 'select', 'textarea'
   ],
   'formaction': ['input', 'button'],
   'headers': ['td', 'th'],
@@ -181,19 +133,8 @@ const allowedHtmlElementsForAttribute = {
   'multiple': ['input', 'select'],
   'muted': ['audio', 'video'],
   'name': [
-    'button',
-    'form',
-    'fieldset',
-    'iframe',
-    'input',
-    'keygen',
-    'object',
-    'output',
-    'select',
-    'textarea',
-    'map',
-    'meta',
-    'param'
+    'button', 'form', 'fieldset', 'iframe', 'input', 'keygen',
+    'object', 'output', 'select', 'textarea', 'map', 'meta', 'param'
   ],
   'novalidate': ['form'],
   'open': ['details'],

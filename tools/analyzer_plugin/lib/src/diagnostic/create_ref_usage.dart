@@ -1,92 +1,53 @@
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:over_react_analyzer_plugin/src/util/function_components.dart';
 import 'package:over_react_analyzer_plugin/src/util/react_types.dart';
 
-const _desc = r'Prefer useRef over createRef within a function component.';
-// <editor-fold desc="Documentation Details">
-const _details = r'''
+class CreateRefUsageRule extends AnalysisRule {
+  CreateRefUsageRule()
+      : super(
+          name: 'over_react_create_ref_usage',
+          description: r'Prefer useRef over createRef within function components.',
+        );
 
-This diagnostic detects when `createRef`, instead of `useRef`, is used inside a function component,
-since usually it's a mistake.
-
-`createRef` creates a new ref object each time, while `useRef` persists for the lifetime of the component.
-
-**BAD:** 
-```
-import 'package:over_react/over_react.dart';
-
-part 'create_ref_usage.over_react.g.dart';
-
-UiFactory<FooProps> Foo = uiFunction(
-  (props) {
-    final ref = createRef();
-
-    return (Dom.div()..ref = ref)();
-  },
-  _$FooConfig, // ignore: undefined_identifier
-);
-
-mixin FooProps on UiProps {}
-```
-
-**GOOD:**
-```
-import 'package:over_react/over_react.dart';
-
-part 'create_ref_usage.over_react.g.dart';
-
-UiFactory<FooProps> Foo = uiFunction(
-  (props) {
-    final ref = useRef();
-
-    return (Dom.div()..ref = ref)();
-  },
-  _$FooConfig, // ignore: undefined_identifier
-);
-
-mixin FooProps on UiProps {}
-```
-
-''';
-// </editor-fold>
-
-class CreateRefUsageDiagnostic extends DiagnosticContributor {
-  @DocsMeta(_desc, details: _details)
-  static const code = DiagnosticCode(
+  static const code = LintCode(
     'over_react_create_ref_usage',
     "Prefer useRef over createRef within function components.",
-    AnalysisErrorSeverity.WARNING,
-    AnalysisErrorType.STATIC_WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   @override
-  List<DiagnosticCode> get codes => [code];
-
-  static final fixKind = FixKind(code.name, 400, "Replace with useRef");
+  LintCode get diagnosticCode => code;
 
   @override
-  computeErrors(result, collector) async {
-    final unit = result.unit;
-    for (final component in getAllFunctionComponents(unit)) {
-      final visitor = CreateRefUsageVisitor();
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _CreateRefUsageVisitor(this);
+    registry.addCompilationUnit(this, visitor);
+  }
+}
+
+class _CreateRefUsageVisitor extends SimpleAstVisitor<void> {
+  _CreateRefUsageVisitor(this.rule);
+
+  final CreateRefUsageRule rule;
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    for (final component in getAllFunctionComponents(node)) {
+      final visitor = _CreateRefInvocationVisitor();
       component.body.accept(visitor);
       for (final createRefInvocation in visitor.createRefInvocations) {
-        await collector.addErrorWithFix(
-          code,
-          result.locationFor(createRefInvocation),
-          fixKind: fixKind,
-          computeFix: () => buildGenericFileEdit(result, (builder) {
-            builder.addSimpleReplacement(range.node(createRefInvocation), 'useRef');
-          }),
-        );
+        rule.reportAtNode(createRefInvocation);
       }
     }
   }
 }
 
-class CreateRefUsageVisitor extends GeneralizingAstVisitor<void> {
+class _CreateRefInvocationVisitor extends GeneralizingAstVisitor<void> {
   final createRefInvocations = <SimpleIdentifier>[];
 
   @override

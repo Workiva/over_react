@@ -1,131 +1,132 @@
-import 'dart:async';
-
-import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
-import 'package:over_react_analyzer_plugin/src/doc_utils/maturity.dart';
 import 'package:over_react_analyzer_plugin/src/over_react_builder_parsing.dart' as orbp;
 import 'package:over_react_analyzer_plugin/src/util/boilerplate_utils.dart';
 import 'package:source_span/source_span.dart';
 
-import 'analyzer_debug_helper.dart';
+class BoilerplateValidatorRule extends MultiAnalysisRule {
+  BoilerplateValidatorRule()
+      : super(
+          name: 'over_react_boilerplate_error',
+          description: 'Something is malformed in your component boilerplate.',
+        );
 
-const _errorDesc = 'Something is malformed in your component boilerplate.';
-// TODO: Add a more detailed description about the types of things our validator catches
-// <editor-fold desc="Error Documentation Details">
-const _errorDetails = r'''
+  static const errorCode = LintCode(
+    'over_react_boilerplate_error',
+    '{0}',
+    severity: DiagnosticSeverity.ERROR,
+  );
 
-Anything caught by this rule will cause the over_react builder to fail when building your project.
+  static const warningCode = LintCode(
+    'over_react_boilerplate_warning',
+    '{0}',
+    severity: DiagnosticSeverity.WARNING,
+  );
 
-''';
-// </editor-fold>
-
-const _warningDesc = 'Something is not quite right in your component boilerplate.';
-// TODO: Add a more detailed description about the types of things our validator catches
-// <editor-fold desc="Warning Documentation Details">
-const _warningDetails = r'''
-
-Anything caught by this rule could cause unexpected behavior at build / run time.
-
-''';
-// </editor-fold>
-
-const _debugDesc = 'Internal tool for debugging boilerplate parsing / building.';
-// TODO: Add some info here for contributors so they know how to use it
-// <editor-fold desc="Debug Documentation Details">
-const _debugDetails = r'''''';
-// </editor-fold>
-
-class BoilerplateValidatorDiagnostic extends DiagnosticContributor {
-  @DocsMeta(_errorDesc, details: _errorDetails)
-  static const errorCode = DiagnosticCode(
-      'over_react_boilerplate_error', '{0}', AnalysisErrorSeverity.ERROR, AnalysisErrorType.COMPILE_TIME_ERROR);
-
-  // TODO should this be COMPILE_TIME_ERROR or STATIC_WARNING?
-  @DocsMeta(_warningDesc, details: _warningDetails)
-  static const warningCode = DiagnosticCode(
-      'over_react_boilerplate_warning', '{0}', AnalysisErrorSeverity.WARNING, AnalysisErrorType.COMPILE_TIME_ERROR);
-
-  @DocsMeta(_debugDesc, details: _debugDetails, maturity: Maturity.experimental)
-  static const debugCode =
-      DiagnosticCode('over_react_boilerplate_debug', '{0}', AnalysisErrorSeverity.INFO, AnalysisErrorType.HINT);
+  static const debugCode = LintCode(
+    'over_react_boilerplate_debug',
+    '{0}',
+    severity: DiagnosticSeverity.INFO,
+  );
 
   @override
-  List<DiagnosticCode> get codes => [errorCode, warningCode, debugCode];
+  List<LintCode> get diagnosticCodes => [errorCode, warningCode, debugCode];
 
-  static final missingGeneratedPartFixKind = FixKind(errorCode.name, 200, 'Add generated part directive');
-  static final invalidGeneratedPartFixKind = FixKind(errorCode.name, 200, 'Fix generated part directive');
-  static final unnecessaryGeneratedPartFixKind = FixKind(errorCode.name, 200, 'Remove generated part directive');
-
-  static final _debugCommentPattern = getDebugCommentPattern('over_react_boilerplate');
-
-  // TODO(nullsafety) come back and clean up fields
-
-  PartDirective? _overReactGeneratedPartDirective;
-  late bool _overReactGeneratedPartDirectiveIsValid;
-
-  /// Returns true if the [unit] has over_react boilerplate declarations.
-  ///
-  /// Does not report any errors for the unit, as those are handled when each unit is analyzed
-  bool _unitHasDeclarations(CompilationUnit unit, ParsedUnitResult unitResult) {
-    return orbp.getBoilerplateDeclarations(orbp.detectBoilerplateMembers(unit), null).isNotEmpty;
+  @override
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    registry.addCompilationUnit(this, _BoilerplateValidatorVisitor(this, context));
   }
+}
 
-  /// Computes errors for over_react boilerplate
-  ///
-  /// Also returns whether the component has valid over_react declarations, which is useful in determining whether to
-  /// validate the generated part directive.
-  Future<bool> _computeBoilerplateErrors(ResolvedUnitResult result, DiagnosticCollector collector) async {
-    final debugMatch = _debugCommentPattern.firstMatch(result.content);
+class _BoilerplateValidatorVisitor extends SimpleAstVisitor<void> {
+  _BoilerplateValidatorVisitor(this.rule, this.context);
+
+  final BoilerplateValidatorRule rule;
+  final RuleContext context;
+
+  static final _debugCommentPattern = RegExp(r'//\s*debug:.*\bover_react_boilerplate\b');
+
+  @override
+  void visitCompilationUnit(CompilationUnit unit) {
+    final content = context.currentUnit!.content;
+    final filePath = context.currentUnit!.file.path;
+
+    final debugMatch = _debugCommentPattern.firstMatch(content);
     final debug = debugMatch != null;
     if (debug) {
-      collector.addError(debugCode, result.location(offset: debugMatch.start, end: debugMatch.end),
-          errorMessageArgs: ['Boilerplate debugging hints enabled']);
+      rule.reportAtOffset(
+        debugMatch.start,
+        debugMatch.end - debugMatch.start,
+        diagnosticCode: BoilerplateValidatorRule.debugCode,
+        arguments: ['Boilerplate debugging hints enabled'],
+      );
     }
 
-    final sourceFile = SourceFile.fromString(result.content, url: result.path);
+    final sourceFile = SourceFile.fromString(content, url: filePath);
 
     final errorCollector = orbp.ErrorCollector.callback(
       sourceFile,
-      // Need types on these args to avoid nullability errors, since they come from a non-null-safe library.
       // ignore: avoid_types_on_closure_parameters
       onError: (message, [SourceSpan? span]) {
-        final location = result.location(range: span?.asRange() ?? SourceRange.EMPTY);
-        collector.addError(errorCode, location, errorMessageArgs: [message]);
+        if (span != null) {
+          rule.reportAtOffset(
+            span.start.offset,
+            span.length,
+            diagnosticCode: BoilerplateValidatorRule.errorCode,
+            arguments: [message],
+          );
+        } else {
+          rule.reportAtOffset(0, 0, diagnosticCode: BoilerplateValidatorRule.errorCode, arguments: [message]);
+        }
       },
       // ignore: avoid_types_on_closure_parameters
       onWarning: (message, [SourceSpan? span]) {
-        final location = result.location(range: span?.asRange() ?? SourceRange.EMPTY);
-        collector.addError(warningCode, location, errorMessageArgs: [message]);
+        if (span != null) {
+          rule.reportAtOffset(
+            span.start.offset,
+            span.length,
+            diagnosticCode: BoilerplateValidatorRule.warningCode,
+            arguments: [message],
+          );
+        } else {
+          rule.reportAtOffset(0, 0, diagnosticCode: BoilerplateValidatorRule.warningCode, arguments: [message]);
+        }
       },
     );
 
-    final members = orbp.detectBoilerplateMembers(result.unit);
+    final members = orbp.detectBoilerplateMembers(unit);
     for (final member in members.allMembers) {
       if (debug) {
-        collector.addError(debugCode, result.locationFor(member.name), errorMessageArgs: [member.debugString]);
+        rule.reportAtToken(member.name, diagnosticCode: BoilerplateValidatorRule.debugCode, arguments: [member.debugString]);
       }
 
-      // Do not lint anything that is not a likely boilerplate member that will actually get generated.
       if (member.versionConfidences.toList().every((vcp) => vcp.confidence <= orbp.Confidence.neutral)) continue;
 
-      if (result.isPart) continue;
-
-      if (_overReactGeneratedPartDirective == null) {
-        await _addPartDirectiveErrorForMember(
-          result: result,
-          collector: collector,
-          member: member,
-          errorType: PartDirectiveErrorType.missing,
+      // Check part directive
+      final overReactGeneratedPartDirective = getOverReactGeneratedPartDirective(unit);
+      if (overReactGeneratedPartDirective == null) {
+        rule.reportAtToken(
+          member.name,
+          diagnosticCode: BoilerplateValidatorRule.errorCode,
+          arguments: ['A `.over_react.g.dart` part directive is required to use OverReact component boilerplate.'],
         );
-      } else if (!_overReactGeneratedPartDirectiveIsValid) {
-        await _addPartDirectiveErrorForMember(
-          result: result,
-          collector: collector,
-          member: member,
-          errorType: PartDirectiveErrorType.invalid,
-        );
+      } else {
+        final libraryElement = context.libraryElement;
+        if (libraryElement != null) {
+          final uri = libraryElement.firstFragment.source.uri;
+          if (!overReactGeneratedPartDirectiveIsValid(overReactGeneratedPartDirective, uri)) {
+            rule.reportAtToken(
+              member.name,
+              diagnosticCode: BoilerplateValidatorRule.errorCode,
+              arguments: ['A valid `.over_react.g.dart` part directive is required to use OverReact component boilerplate.'],
+            );
+          }
+        }
       }
     }
 
@@ -134,102 +135,48 @@ class BoilerplateValidatorDiagnostic extends DiagnosticContributor {
       final declaration = declarations[j];
       declaration.validate(errorCollector);
 
-      final declarationName =
-          'Declaration ${j + 1}/${declarations.length} - ${declaration.runtimeType}, ${declaration.version.toString().split('.').last}';
-      final declMembers = declaration.members.toList();
-      for (var i = 0; i < declMembers.length; i++) {
-        final member = declMembers[i];
-        if (debug) {
-          collector.addError(debugCode, result.locationFor(member.name),
-              errorMessageArgs: ['Member ${i + 1}/${declMembers.length} of $declarationName']);
+      if (debug) {
+        final declarationName =
+            'Declaration ${j + 1}/${declarations.length} - ${declaration.runtimeType}, ${declaration.version.toString().split('.').last}';
+        final declMembers = declaration.members.toList();
+        for (var i = 0; i < declMembers.length; i++) {
+          final member = declMembers[i];
+          rule.reportAtToken(
+            member.name,
+            diagnosticCode: BoilerplateValidatorRule.debugCode,
+            arguments: ['Member ${i + 1}/${declMembers.length} of $declarationName'],
+          );
         }
       }
     }
-    return declarations.isNotEmpty;
-  }
 
-  Future<void> _computePartDirectiveErrors(
-      ResolvedUnitResult result, DiagnosticCollector collector, bool hasDeclarations) async {
-    if (!hasDeclarations && _overReactGeneratedPartDirective != null) {
-      await collector.addErrorWithFix(
-        errorCode,
-        result.locationFor(_overReactGeneratedPartDirective!),
-        errorMessageArgs: [
-          // ignore: no_adjacent_strings_in_list
+    // Check for unnecessary part directive
+    final overReactGeneratedPartDirective = getOverReactGeneratedPartDirective(unit);
+    if (declarations.isEmpty && overReactGeneratedPartDirective != null) {
+      rule.reportAtNode(
+        overReactGeneratedPartDirective,
+        diagnosticCode: BoilerplateValidatorRule.errorCode,
+        arguments: [
           'This part will not be generated because there are no valid OverReact component boilerplate '
               'declarations in this file. If you expect this file to contain OverReact component boilerplate declarations, '
               'double check that they have no syntax errors / lints. Otherwise, the part can safely be removed.'
         ],
-        fixKind: unnecessaryGeneratedPartFixKind,
-        computeFix: () => buildFileEdit(result, (builder) {
-          removeOverReactGeneratedPartDirective(builder, result.unit);
-        }),
       );
-    } else if (hasDeclarations &&
-        _overReactGeneratedPartDirective != null &&
-        !_overReactGeneratedPartDirectiveIsValid) {
-      await collector.addErrorWithFix(
-        errorCode,
-        result.locationFor(_overReactGeneratedPartDirective!),
-        errorMessageArgs: [
-          'The generated part name must match the name of the file that contains it, but with `over_react.g.dart` for the file extension.'
-        ],
-        fixKind: invalidGeneratedPartFixKind,
-        computeFix: () => buildFileEdit(result, (builder) {
-          fixOverReactGeneratedPartDirective(builder, result.unit, result.uri);
-        }),
-      );
-    }
-  }
-
-  @override
-  Future<void> computeErrors(result, collector) async {
-    _overReactGeneratedPartDirective = getOverReactGeneratedPartDirective(result.unit);
-    _overReactGeneratedPartDirectiveIsValid = _overReactGeneratedPartDirective != null &&
-        overReactGeneratedPartDirectiveIsValid(_overReactGeneratedPartDirective!, result.uri);
-
-    final hasDeclarations = await _computeBoilerplateErrors(result, collector);
-    if (result.isPart) {
-      return;
-    }
-
-    // Compute errors related to part directives.
-    final anyUnitHasDeclarations = hasDeclarations || result.libraryElement.fragments.any((fragment) {
-      final path = result.session.uriConverter.uriToPath(fragment.source.uri);
-      if (path == null) return false;
-      final unitResult = result.session.getParsedUnit(path);
-      if (unitResult is! ParsedUnitResult) return false;
-      return _unitHasDeclarations(unitResult.unit, unitResult);
-    });
-    await _computePartDirectiveErrors(result, collector, anyUnitHasDeclarations);
-  }
-
-  Future<void> _addPartDirectiveErrorForMember({
-    required ResolvedUnitResult result,
-    required DiagnosticCollector collector,
-    required orbp.BoilerplateMember member,
-    required PartDirectiveErrorType errorType,
-  }) {
-    const memberMissingPartErrorMsg = 'A `.over_react.g.dart` part directive is required';
-    const memberInvalidPartErrorMsg = 'A valid `.over_react.g.dart` part directive is required';
-    final memberPartDirectiveErrorMsg =
-        errorType == PartDirectiveErrorType.missing ? memberMissingPartErrorMsg : memberInvalidPartErrorMsg;
-    final memberPartDirectiveFixKind =
-        errorType == PartDirectiveErrorType.missing ? missingGeneratedPartFixKind : invalidGeneratedPartFixKind;
-
-    return collector.addErrorWithFix(
-      errorCode,
-      result.locationFor(member.name),
-      errorMessageArgs: ['$memberPartDirectiveErrorMsg to use OverReact component boilerplate.'],
-      fixKind: memberPartDirectiveFixKind,
-      computeFix: () => buildFileEdit(result, (builder) {
-        if (errorType == PartDirectiveErrorType.missing) {
-          addOverReactGeneratedPartDirective(builder, result.unit, result.lineInfo, result.uri);
-        } else {
-          fixOverReactGeneratedPartDirective(builder, result.unit, result.uri);
+    } else if (declarations.isNotEmpty && overReactGeneratedPartDirective != null) {
+      final libraryElement = context.libraryElement;
+      if (libraryElement != null) {
+        final uri = libraryElement.firstFragment.source.uri;
+        if (!overReactGeneratedPartDirectiveIsValid(overReactGeneratedPartDirective, uri)) {
+          rule.reportAtNode(
+            overReactGeneratedPartDirective,
+            diagnosticCode: BoilerplateValidatorRule.errorCode,
+            arguments: [
+              'The generated part name must match the name of the file that contains it, but with `over_react.g.dart` for the file extension.'
+            ],
+          );
         }
-      }),
-    );
+      }
+    }
   }
 }
 
@@ -239,11 +186,8 @@ extension on SourceSpan {
   SourceRange asRange() => SourceRange(start.offset, length);
 }
 
-// TODO use the version from over_react instead after initial release
 Iterable<PartDirective> getNonGeneratedParts(CompilationUnit libraryUnit) {
-  return libraryUnit.directives.whereType<PartDirective>()
-      // Ignore all generated `.g.dart` parts.
-      .where((part) {
+  return libraryUnit.directives.whereType<PartDirective>().where((part) {
     final stringValue = part.uri.stringValue;
     return stringValue == null || !stringValue.endsWith('.g.dart');
   });

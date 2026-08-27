@@ -24,26 +24,25 @@
 
 import 'dart:math';
 
-import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer_plugin/protocol/protocol_common.dart' show Location;
-import 'package:over_react_analyzer_plugin/src/diagnostic/analyzer_debug_helper.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:over_react_analyzer_plugin/src/component_usage.dart';
 import 'package:over_react_analyzer_plugin/src/indent_util.dart';
-import 'package:over_react_analyzer_plugin/src/over_react_builder_parsing.dart' show TypeNameHelper;
 import 'package:over_react_analyzer_plugin/src/util/ast_util.dart';
 import 'package:over_react_analyzer_plugin/src/util/function_components.dart';
 import 'package:over_react_analyzer_plugin/src/util/pretty_print.dart';
-import 'package:over_react_analyzer_plugin/src/util/range.dart';
 import 'package:over_react_analyzer_plugin/src/util/react_types.dart';
 import 'package:over_react_analyzer_plugin/src/util/util.dart';
 import 'package:over_react_analyzer_plugin/src/util/weak_map.dart';
 
-const _desc = r'Verifies the list of dependencies for React Hooks like useEffect and similar.';
+// ignore_for_file: unused_local_variable
 // <editor-fold desc="Documentation Details">
 const _details = r'''
 Ported/forked from the JS eslint-plugin-react-hooks `react-hooks/exhaustive-deps` rule 
@@ -194,101 +193,71 @@ use case.
 ///   that can have different nesting than in JS)
 /// - Collection elements (spreads, if/for-elements, etc.)
 /// - Constant variables/expressions
-class ExhaustiveDeps extends DiagnosticContributor {
-  static final _debugCommentPattern = getDebugCommentPattern('over_react_exhaustive_deps');
+class ExhaustiveDepsRule extends AnalysisRule {
+  ExhaustiveDepsRule()
+      : super(
+          name: 'over_react_exhaustive_deps',
+          description: r'Verifies the list of dependencies for React Hooks like useEffect and similar.',
+        );
 
-  @DocsMeta(_desc, details: _details)
-  static const code = DiagnosticCode(
+  static const code = LintCode(
     'over_react_exhaustive_deps',
     "{0}",
-    AnalysisErrorSeverity.ERROR,
-    AnalysisErrorType.STATIC_WARNING,
-    url: 'https://reactjs.org/docs/hooks-rules.html',
+    severity: DiagnosticSeverity.ERROR,
   );
 
   @override
-  List<DiagnosticCode> get codes => [code];
+  LintCode get diagnosticCode => code;
 
-  static final fixKind = FixKind(code.name, 200, "{0}");
+  @override
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    registry.addCompilationUnit(this, _ExhaustiveDepsEntryVisitor(this, context));
+  }
+}
 
-  final RegExp? additionalHooksPattern;
+class _ExhaustiveDepsEntryVisitor extends SimpleAstVisitor<void> {
+  _ExhaustiveDepsEntryVisitor(this.rule, this.context);
 
-  ExhaustiveDeps({this.additionalHooksPattern});
+  final ExhaustiveDepsRule rule;
+  final RuleContext context;
 
-  // (ported) Should be shared between visitors.
-  // For now, these aren't static variables, since it's unclear whether that would help
-  // or cause issues in this Dart implementation based on whether AST nodes and elements are or aren't reused.
-  // From a brief investigation, WeakMap doesn't seem to result in any worse performance than Map here.
-  /// A mapping from setState references to setState declarations
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    final processor = _ExhaustiveDepsProcessor(rule, context);
+
+    final reactiveHookCallbacks = <ReactiveHookCallbackInfo>[];
+    node.accept(_ExhaustiveDepsVisitor(
+      onReactiveHookCallback: reactiveHookCallbacks.add,
+    ));
+
+    for (final callback in reactiveHookCallbacks) {
+      processor._handleReactiveHookCallback(callback);
+    }
+  }
+}
+
+class _ExhaustiveDepsProcessor {
+  _ExhaustiveDepsProcessor(this.rule, this.context);
+
+  final ExhaustiveDepsRule rule;
+  final RuleContext context;
+
   final setStateCallSites = WeakMap<Identifier, VariableDeclaration>();
   final stableKnownValueCache = WeakMap<Identifier, bool>();
   final functionWithoutCapturedValueCache = WeakMap<Element, bool>();
 
-  // Variables referenced in helper methods, which are easier to temporarily set on the class than pass around.
-  // Since these variables can't be non-nullable, expose non-nullable getters so that we don't have to use `!` everywhere,
-  // and so that we get better error messages if they're ever null.
-  ResolvedUnitResult? _result;
-  DiagnosticCollector? _collector;
-  AnalyzerDebugHelper? _debugHelper;
+  String get content => context.currentUnit!.content;
 
-  StateError _uninitializedError(String name) =>
-      StateError('$name is null. Check computeErrors to make sure it is initialized.');
-
-  ResolvedUnitResult get result => _result ?? (throw _uninitializedError('result'));
-
-  DiagnosticCollector get collector => _collector ?? (throw _uninitializedError('collector'));
-
-  AnalyzerDebugHelper get debugHelper => _debugHelper ?? (throw _uninitializedError('debugHelper'));
-
-  @override
-  Future<void> computeErrors(result, collector) async {
-    try {
-      _result = result;
-      _collector = collector;
-      _debugHelper = AnalyzerDebugHelper(result, collector, enabled: _debugCommentPattern.hasMatch(result.content));
-
-      final reactiveHookCallbacks = <ReactiveHookCallbackInfo>[];
-      result.unit.accept(_ExhaustiveDepsVisitor(
-        additionalHooks: additionalHooksPattern,
-        onReactiveHookCallback: reactiveHookCallbacks.add,
-      ));
-
-      for (final callback in reactiveHookCallbacks) {
-        await _handleReactiveHookCallback(callback);
-      }
-    } finally {
-      _result = null;
-      _collector = null;
-      _debugHelper = null;
-    }
-  }
-
-  /// Adds a debug hint with a string from [computeString] at [location],
-  /// which can be a [Location], [AstNode], or int offset.
-  ///
-  /// Takes in a function instead of a string so that the computation can be skipped
-  /// if debug hints aren't enabled, as a performance optimization.
-  void debug(String Function() computeString, dynamic location) {
-    if (!debugHelper.enabled) return;
-    Location _location;
-    if (location is Location) {
-      _location = location;
-    } else if (location is AstNode) {
-      _location = result.locationFor(location);
-    } else if (location is int) {
-      _location = result.location(offset: location);
-    } else {
-      throw ArgumentError.value(location, 'location');
-    }
-    debugHelper.log(computeString, () => _location);
-  }
-
-  String getSource(SyntacticEntity entity) => result.content.substring(entity.offset, entity.end);
+  String getSource(SyntacticEntity entity) => content.substring(entity.offset, entity.end);
 
   void reportProblem({required AstNode node, required String message}) =>
-      collector.addError(ExhaustiveDeps.code, result.locationFor(node), errorMessageArgs: [message]);
+      rule.reportAtNode(node, arguments: [message]);
 
-  Future<void> _handleReactiveHookCallback(ReactiveHookCallbackInfo info) async {
+  void debug(String Function() computeString, dynamic location) {
+    // Debug logging removed during migration to analysis_server_plugin
+  }
+
+  void _handleReactiveHookCallback(ReactiveHookCallbackInfo info) {
     final callback = info.callback;
     final reactiveHook = info.reactiveHook;
     final reactiveHookName = info.reactiveHookName;
@@ -313,7 +282,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
     }
 
     if (callback is FunctionExpression) {
-      await visitFunctionWithDependencies(callbackFunction: callback, info: info);
+      visitFunctionWithDependencies(callbackFunction: callback, info: info);
       return; // Handled
     } else if (callback is Identifier) {
       if (declaredDependenciesNode == null) {
@@ -345,7 +314,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         // // or
         // final effectBody = () {...};
         // useEffect(() => { ... }, []);
-        await visitFunctionWithDependencies(callbackFunction: function, info: info);
+        visitFunctionWithDependencies(callbackFunction: function, info: info);
         return; // Handled
       }
       // Unhandled
@@ -361,27 +330,16 @@ class ExhaustiveDeps extends DiagnosticContributor {
 
     // Something unusual. Fall back to suggesting to add the body itself as a dep.
     final callbackName = callback.name;
-    await collector.addErrorWithFix(
-      ExhaustiveDeps.code,
-      result.locationFor(reactiveHook),
-      errorMessageArgs: [
-        // ignore: prefer_adjacent_string_concatenation
+    reportProblem(node: reactiveHook, message: // ignore: prefer_adjacent_string_concatenation
         "React Hook $reactiveHookName has a missing dependency: '$callbackName'. " +
-            "Either include it or remove the dependency list."
-      ],
-      fixKind: ExhaustiveDeps.fixKind,
-      fixMessageArgs: ["Update the dependencies list to be: [$callbackName]"],
-      computeFix: () => buildGenericFileEdit(result, (e) {
-        e.addSimpleReplacement(range.node(declaredDependenciesNode), "[$callbackName]");
-      }),
-    );
+            "Either include it or remove the dependency list.");
   }
 
 // Visitor for both function expressions and arrow function expressions.
-  Future<void> visitFunctionWithDependencies({
+  void visitFunctionWithDependencies({
     required ReactiveHookCallbackInfo info,
     required FunctionExpression callbackFunction,
-  }) async {
+  }) {
     final reactiveHook = info.reactiveHook;
     final reactiveHookName = info.reactiveHookName;
     final declaredDependenciesNode = info.declaredDependenciesNode;
@@ -817,23 +775,12 @@ class ExhaustiveDeps extends DiagnosticContributor {
           externalDependencies: {},
           isEffect: true,
         ).suggestedDependencies;
-        await collector.addErrorWithFix(
-          code,
-          result.locationFor(reactiveHook),
-          errorMessageArgs: [
-            // ignore: no_adjacent_strings_in_list
+        reportProblem(node: reactiveHook, message: // ignore: no_adjacent_strings_in_list
             "React Hook $reactiveHookName contains a call to '$setStateInsideEffectWithoutDeps'. "
                 "Without a list of dependencies, this can lead to an infinite chain of updates. "
                 "To fix this, pass ["
                 "${suggestedDependencies.join(', ')}"
-                "] as a second argument to the $reactiveHookName Hook.",
-          ],
-          fixKind: fixKind,
-          fixMessageArgs: ['Add dependencies list: [${suggestedDependencies.join(', ')}]'],
-          computeFix: () => buildGenericFileEdit(result, (builder) {
-            builder.addSimpleInsertion(callbackFunction.end, ', [${suggestedDependencies.join(', ')}]');
-          }),
-        );
+                "] as a second argument to the $reactiveHookName Hook.",);
       }
       return;
     }
@@ -1052,32 +999,9 @@ class ExhaustiveDeps extends DiagnosticContributor {
 
           if (usesWholeValue) {
             // We can't automatically fix in this case, so just warn.
-            collector.addError(
-              ExhaustiveDeps.code,
-              result.locationFor(declaredDependencyNode),
-              errorMessageArgs: [messageBuffer.toString()],
-            );
+            reportProblem(node: declaredDependencyNode, message: messageBuffer.toString());
           } else {
-            await collector.addErrorWithFix(
-              ExhaustiveDeps.code,
-              result.locationFor(declaredDependencyNode),
-              errorMessageArgs: [messageBuffer.toString()],
-              fixKind: ExhaustiveDeps.fixKind,
-              fixMessageArgs: [
-                if (suggestedUnstableMemberDependencies.isNotEmpty)
-                  "Change the dependency to: ${suggestedUnstableMemberDependencies.join(', ')}"
-                else
-                  "Remove the dependency on '$declaredDepSource'."
-              ],
-              computeFix: () => buildGenericFileEdit(result, (builder) {
-                if (suggestedUnstableMemberDependencies.isNotEmpty) {
-                  builder.addSimpleReplacement(
-                      range.node(declaredDependencyNode), suggestedUnstableMemberDependencies.join(', '));
-                } else {
-                  builder.addDeletion(range.nodeInList2(declaredDependencyNode));
-                }
-              }),
-            );
+            reportProblem(node: declaredDependencyNode, message: messageBuffer.toString());
           }
           continue;
         }
@@ -1097,35 +1021,13 @@ class ExhaustiveDeps extends DiagnosticContributor {
             depType == _DepType.conditional || depType == _DepType.binaryExpression ? 'could make' : 'makes';
 
         final message = "The '$constructionName' $depType $causation the dependencies of "
-            "$reactiveHookName Hook (at line ${result.lineInfo.getLocation(declaredDependenciesNode.offset).lineNumber}) "
+            "$reactiveHookName Hook (at line ${context.currentUnit!.unit.lineInfo.getLocation(declaredDependenciesNode.offset).lineNumber}) "
             "change on every render. $advice";
 
         // Note that, unlike the original JS implementation, we handle functions since they aren't hoisted in Dart.
         if (isUsedOutsideOfHook && depType == _DepType.function) {
           if (construction is FunctionDeclaration) {
-            await collector.addErrorWithFix(
-              ExhaustiveDeps.code,
-              result.locationFor(construction),
-              errorMessageArgs: [message],
-              fixKind: ExhaustiveDeps.fixKind,
-              fixMessageArgs: ["Wrap the $constructionType of '$constructionName' in its own useCallback() Hook."],
-              computeFix: () => buildGenericFileEdit(
-                result,
-                (builder) {
-                  // Replace the return type through the name:
-                  // `void something(arg) {…}` -> `final something = useCallback((arg) {…}, […]);`
-                  // This also preserves generic function expressions.
-                  // `void something<T generic>(T arg) {…}` -> `final something = useCallback(<T>(T arg) {…}, […]);`
-                  builder.addSimpleReplacement(range.startEnd(construction, construction.name),
-                      'final ${construction.name.lexeme} = useCallback(');
-                  // TODO(ported): ideally we'd gather deps here but it would require
-                  //  restructuring the rule code. Note we're
-                  //  not adding [] because would that changes semantics.
-                  // Add a placeholder here so there isn't a static error about using useCallback with the wrong number of arguments.
-                  builder.addSimpleInsertion(construction.end, ', [/* FIXME add dependencies */]);');
-                },
-              ),
-            );
+            reportProblem(node: construction, message: message);
             continue;
           }
           // Objects may be mutated after construction, which would make this
@@ -1136,35 +1038,9 @@ class ExhaustiveDeps extends DiagnosticContributor {
             // and may change in the future..
             final constructionInitializer = construction.initializer;
             if (constructionInitializer == null) {
-              collector.addError(
-                ExhaustiveDeps.code,
-                result.locationFor(construction),
-                errorMessageArgs: [message],
-              );
+              reportProblem(node: construction, message: message);
             } else {
-              await collector.addErrorWithFix(
-                ExhaustiveDeps.code,
-                result.locationFor(construction),
-                errorMessageArgs: [message],
-                fixKind: ExhaustiveDeps.fixKind,
-                fixMessageArgs: ["Wrap the $constructionType of '$constructionName' in its own $wrapperHook() Hook."],
-                computeFix: () => buildGenericFileEdit(
-                  result,
-                  (builder) {
-                    // TODO(ported): ideally we'd gather deps here but it would require
-                    //  restructuring the rule code. Note we're
-                    //  not adding [] because would that changes semantics.
-                    if (wrapperHook == 'useMemo') {
-                      builder.addSimpleInsertion(constructionInitializer.offset, '$wrapperHook(() => ');
-                      builder.addSimpleInsertion(constructionInitializer.end, ')');
-                    } else {
-                      builder.addSimpleInsertion(constructionInitializer.offset, '$wrapperHook(');
-                      // Add a placeholder here so there isn't a static error about using useCallback with the wrong number of arguments.
-                      builder.addSimpleInsertion(constructionInitializer.end, ', [/* FIXME add dependencies */])');
-                    }
-                  },
-                ),
-              );
+              reportProblem(node: construction, message: message);
             }
             continue;
           }
@@ -1172,11 +1048,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
 
         // TODO(ported): What if the function needs to change on every render anyway?
         //  Should we suggest removing effect deps as an appropriate fix too?
-        collector.addError(
-          ExhaustiveDeps.code,
-          result.locationFor(construction),
-          errorMessageArgs: [message],
-        );
+        reportProblem(node: construction, message: message);
       }
       return;
     }
@@ -1210,11 +1082,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         ..write(dependenciesUsedInCascade.length == 1 ? 'that dependency' : 'those dependencies')
         ..write(" in the callback to get more helpful instructions and potentially a suggested fix.");
 
-      collector.addError(
-        ExhaustiveDeps.code,
-        result.locationFor(declaredDependenciesNode),
-        errorMessageArgs: [messageBuffer.toString()],
-      );
+      reportProblem(node: declaredDependenciesNode, message: messageBuffer.toString());
       return;
     }
 
@@ -1456,9 +1324,9 @@ class ExhaustiveDeps extends DiagnosticContributor {
       if (declaredDependenciesNode is ListLiteral && declaredDependenciesNode.elements.isNotEmpty) {
         final arbitraryElement = declaredDependenciesNode.elements.first;
         useNewlines =
-            !isSameLine(result.lineInfo, arbitraryElement.offset, declaredDependenciesNode.leftBracket.offset);
+            !isSameLine(context.currentUnit!.unit.lineInfo, arbitraryElement.offset, declaredDependenciesNode.leftBracket.offset);
         useTrailingComma = declaredDependenciesNode.rightBracket.previous?.type == TokenType.COMMA;
-        listElementIndent = getIndent(result.content, result.lineInfo, arbitraryElement.offset);
+        listElementIndent = getIndent(content, context.currentUnit!.unit.lineInfo, arbitraryElement.offset);
       } else {
         useNewlines = false;
         useTrailingComma = false;
@@ -1485,34 +1353,20 @@ class ExhaustiveDeps extends DiagnosticContributor {
       return newDepsSource.toString();
     }
 
-    await collector.addErrorWithFix(
-      ExhaustiveDeps.code,
-      result.locationFor(declaredDependenciesNode),
-      errorMessageArgs: [
-        "React Hook ${getSource(reactiveHook)} has " +
+    reportProblem(node: declaredDependenciesNode, message: "React Hook ${getSource(reactiveHook)} has " +
             // To avoid a long message, show the next actionable item.
             (getWarningMessage(missingDependencies, 'a', 'missing', 'include') ??
                 getWarningMessage(unnecessaryDependencies, 'an', 'unnecessary', 'exclude') ??
                 getWarningMessage(duplicateDependencies, 'a', 'duplicate', 'omit') ??
                 '<unexpected case when building warning message>') +
-            (extraWarning ?? ''),
-      ],
-      fixKind: ExhaustiveDeps.fixKind,
-      fixMessageArgs: ["Update the dependencies list to be: [${suggestedDeps.map(formatDependency).join(', ')}]"],
-      computeFix: () => buildGenericFileEdit(result, (e) {
-        e.addSimpleReplacement(
-            range.node(declaredDependenciesNode), prettyDependenciesList(suggestedDeps.map(formatDependency)));
-      }),
-    );
+            (extraWarning ?? ''),);
   }
 }
 
 class _ExhaustiveDepsVisitor extends GeneralizingAstVisitor<void> {
-  final RegExp? additionalHooks;
   final void Function(ReactiveHookCallbackInfo) onReactiveHookCallback;
 
   _ExhaustiveDepsVisitor({
-    this.additionalHooks,
     required this.onReactiveHookCallback,
   });
 
@@ -1520,7 +1374,7 @@ class _ExhaustiveDepsVisitor extends GeneralizingAstVisitor<void> {
   void visitInvocationExpression(InvocationExpression node) {
     super.visitInvocationExpression(node);
 
-    final callbackIndex = getReactiveHookCallbackIndex(node.function, additionalHooks: additionalHooks);
+    final callbackIndex = getReactiveHookCallbackIndex(node.function);
     if (callbackIndex == -1) {
       // Not a React Hook call that needs deps.
       return;

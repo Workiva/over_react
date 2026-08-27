@@ -1,136 +1,72 @@
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:over_react_analyzer_plugin/src/util/react_types.dart';
 import 'package:over_react_analyzer_plugin/src/util/ast_util.dart';
 import 'package:over_react_analyzer_plugin/src/util/util.dart';
 
-const _desc = r'Avoid using list literals to define consumed prop keys.';
-// <editor-fold desc="Documentation Details">
-const _details = r'''
+class ConsumedPropsReturnValueRule extends AnalysisRule {
+  ConsumedPropsReturnValueRule()
+      : super(
+          name: 'over_react_consumed_props_return_value',
+          description: r'Avoid using list literals to define consumed prop keys.',
+        );
 
-**PREFER** to use the `propsMeta.forMixins()` instead.
-
-**GOOD:**
-```
-class NavItemWrapperComponent extends UiComponent<NavItemWrapperProps> {
-  @override
-  get consumedProps => propsMeta.forMixins({
-    NavItemWrapperProps,
-  });
-  
-  @override
-  render() {
-    return (NavItem()..modifyProps(addUnconsumedProps))(props.children);
-  }
-}
-```
-
-**BAD:**
-```
-class NavItemWrapperComponent extends UiComponent<NavItemWrapperProps> {
-  @override
-  get consumedProps => [
-    ...propsMeta.forMixin(NavItemWrapperProps).keys
-  ];
-  
-  @override
-  render() {
-    return (NavItem()..modifyProps(addUnconsumedProps))(props.children);
-  }
-}
-```
-
-''';
-// </editor-fold>
-
-/// A lint for when `consumedProps` returns a list literal that could be
-/// converted to `propsMeta.forMixins(...)`.
-class ConsumedPropsReturnValueDiagnostic extends DiagnosticContributor {
-  @DocsMeta(_desc, details: _details)
-  static const code = DiagnosticCode(
+  static const code = LintCode(
     'over_react_consumed_props_return_value',
-    _desc,
-    AnalysisErrorSeverity.INFO,
-    AnalysisErrorType.LINT,
-    correction: 'Use propsMeta.forMixins(...) instead.',
+    r'Avoid using list literals to define consumed prop keys.',
+    severity: DiagnosticSeverity.INFO,
+    correctionMessage: 'Use propsMeta.forMixins(...) instead.',
   );
 
   @override
-  List<DiagnosticCode> get codes => [code];
-
-  static final fixKind = FixKind(
-    code.name,
-    200,
-    'Convert to propsMeta.forMixins(...) syntax.',
-  );
+  LintCode get diagnosticCode => code;
 
   @override
-  computeErrors(result, collector) async {
-    final visitor = ConsumedPropsVisitor();
-
-    result.unit.accept(visitor);
-
-    final consumedPropsDeclarations = visitor.consumedPropsDeclarations;
-
-    for (final consumedPropsDecl in consumedPropsDeclarations) {
-      final expression = consumedPropsDecl.body.returnExpressions.firstOrNull;
-      if (expression is ListLiteral && expression.elements.isNotEmpty) {
-        final elements = expression.elements;
-        final shouldAddError = elements.every((element) =>
-            element is MethodInvocation &&
-            element.methodName.name == 'forMixin' &&
-            element.realTarget.tryCast<Identifier>()?.name == 'propsMeta');
-        if (shouldAddError) {
-          await collector.addErrorWithFix(
-            code,
-            result.locationFor(expression),
-            fixKind: fixKind,
-            computeFix: () => buildFileEdit(result, (builder) {
-              builder.addReplacement(range.node(expression), (builder) {
-                var mixinList = elements
-                    .map((element) => (element as MethodInvocation).argumentList.arguments.firstOrNull?.toSource())
-                    .join(', ');
-                if (elements.length > 1) {
-                  mixinList += ', ';
-                }
-                builder.write('propsMeta.forMixins({$mixinList})');
-              });
-              builder.format(range.node(consumedPropsDecl));
-            }),
-          );
-        }
-      }
-    }
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _ConsumedPropsReturnValueVisitor(this);
+    registry.addClassDeclaration(this, visitor);
+    registry.addMixinDeclaration(this, visitor);
   }
 }
 
-class ConsumedPropsVisitor extends SimpleAstVisitor<void> {
-  List<MethodDeclaration> consumedPropsDeclarations = [];
+class _ConsumedPropsReturnValueVisitor extends SimpleAstVisitor<void> {
+  _ConsumedPropsReturnValueVisitor(this.rule);
 
-  @override
-  void visitCompilationUnit(CompilationUnit node) {
-    node.visitChildren(this);
-  }
+  final ConsumedPropsReturnValueRule rule;
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     if (node.declaredFragment?.element.isComponentClass ?? false) {
-      node.visitChildren(this);
+      _checkMembers(node.body.members);
     }
   }
 
   @override
   void visitMixinDeclaration(MixinDeclaration node) {
     if (node.declaredFragment?.element.isComponentClass ?? false) {
-      node.visitChildren(this);
+      _checkMembers(node.body.members);
     }
   }
 
-  @override
-  void visitMethodDeclaration(MethodDeclaration node) {
-    if (node.name.lexeme == 'consumedProps') {
-      consumedPropsDeclarations.add(node);
+  void _checkMembers(List<ClassMember> members) {
+    for (final member in members) {
+      if (member is MethodDeclaration && member.name.lexeme == 'consumedProps') {
+        final expression = member.body.returnExpressions.firstOrNull;
+        if (expression is ListLiteral && expression.elements.isNotEmpty) {
+          final elements = expression.elements;
+          final shouldAddError = elements.every((element) =>
+              element is MethodInvocation &&
+              element.methodName.name == 'forMixin' &&
+              element.realTarget.tryCast<Identifier>()?.name == 'propsMeta');
+          if (shouldAddError) {
+            rule.reportAtNode(expression);
+          }
+        }
+      }
     }
   }
 }

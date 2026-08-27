@@ -1,83 +1,48 @@
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:over_react_analyzer_plugin/src/util/ast_util.dart';
 import 'package:over_react_analyzer_plugin/src/util/function_components.dart';
 import 'package:over_react_analyzer_plugin/src/util/node.dart';
 import 'package:over_react_analyzer_plugin/src/util/util.dart';
 
-const _desc = r'Use of non defaulted props in function components';
-// <editor-fold desc="Documentation Details">
-const _details = r'''
+class NonDefaultedPropRule extends AnalysisRule {
+  NonDefaultedPropRule()
+      : super(
+          name: 'over_react_non_defaulted_prop',
+          description: r'Use of non defaulted props in function components.',
+        );
 
-This diagnostic detects when a prop that has a default value in a function component is used directly instead of its defaulted equivalent,
-since this is usually a mistake, and can result in unexpected null errors.
-
-**BAD:** `props.content` is used instead of `content` which defaults the prop.
-```
-import 'package:over_react/over_react.dart';
-
-part 'foo.over_react.g.dart';
-
-UiFactory<FooProps> Foo = uiFunction(
-  (props) {
-    // Default props
-    final content = props.content ?? 'abc';
-
-    return Dom.div()(props.content);
-  },
-  _$FooConfig, // ignore: undefined_identifier
-);
-
-mixin FooProps on UiProps {
-  String content;
-}
-```
-
-**GOOD:**
-```
-import 'package:over_react/over_react.dart';
-
-part 'foo.over_react.g.dart';
-
-UiFactory<FooProps> Foo = uiFunction(
-  (props) {
-    // Default props
-    final content = props.content ?? 'abc';
-
-    return Dom.div()(content);
-  },
-  _$FooConfig, // ignore: undefined_identifier
-);
-
-mixin FooProps on UiProps {
-  String content;
-}
-```
-
-''';
-// </editor-fold>
-
-class NonDefaultedPropDiagnostic extends DiagnosticContributor {
-  @DocsMeta(_desc, details: _details)
-  static const code = DiagnosticCode(
+  static const code = LintCode(
     'over_react_non_defaulted_prop',
     "This prop is used directly. Did you mean to use the '{0}' local variable, which defaults that prop?",
-    AnalysisErrorSeverity.WARNING,
-    AnalysisErrorType.STATIC_WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   @override
-  List<DiagnosticCode> get codes => [code];
-
-  static final fixKind = FixKind(code.name, 400, "Use local variable '{0}' with default value");
+  LintCode get diagnosticCode => code;
 
   @override
-  computeErrors(result, collector) async {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _NonDefaultedPropVisitor(this);
+    registry.addCompilationUnit(this, visitor);
+  }
+}
+
+class _NonDefaultedPropVisitor extends SimpleAstVisitor<void> {
+  _NonDefaultedPropVisitor(this.rule);
+
+  final NonDefaultedPropRule rule;
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
     final notUsingDefaults = <Tuple2<Expression, VariableDeclaration>>[];
 
-    result.unit.accept(FunctionComponentVisitor((component) {
+    node.accept(FunctionComponentVisitor((component) {
       final visitor = NonDefaultedPropVisitor();
       component.body.accept(visitor);
       visitor.defaultedPropVariablesByPropName.forEach((propName, variable) {
@@ -93,15 +58,9 @@ class NonDefaultedPropDiagnostic extends DiagnosticContributor {
 
       final variableName = variable.name.lexeme;
 
-      await collector.addErrorWithFix(
-        code,
-        result.locationFor(access),
-        fixKind: fixKind,
-        computeFix: () => buildGenericFileEdit(result, (builder) {
-          builder.addSimpleReplacement(range.node(access), variableName);
-        }),
-        errorMessageArgs: [variableName],
-        fixMessageArgs: [variableName],
+      rule.reportAtNode(
+        access,
+        arguments: [variableName],
       );
     }
   }
@@ -110,7 +69,6 @@ class NonDefaultedPropDiagnostic extends DiagnosticContributor {
 class NonDefaultedPropVisitor extends GeneralizingAstVisitor<void> {
   final propAccessesByName = <String, List<Expression>>{};
 
-  // TODO short-circuit by looking for top-level variable declarations first?
   final defaultedPropVariablesByPropName = <String, VariableDeclaration>{};
 
   @override
@@ -120,7 +78,6 @@ class NonDefaultedPropVisitor extends GeneralizingAstVisitor<void> {
     final initializer = node.initializer;
     if (initializer == null) return;
 
-    // todo probably improve this?
     if (initializer is BinaryExpression && initializer.operator.type == TokenType.QUESTION_QUESTION) {
       final parts = getSimpleTargetAndPropertyName(initializer.leftOperand, allowMethodInvocation: true);
       if (parts != null) {
