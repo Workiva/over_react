@@ -4,36 +4,25 @@ publish_to: none
 description: Dart analyzer plugin for OverReact
 repository: https://github.com/Workiva/over_react/tree/master/tools/analyzer_plugin
 environment:
-  sdk: '>=2.19.0 <3.0.0'
+  sdk: '>=3.10.0 <4.0.0'
 dependencies:
-  analyzer: '>=5.11.0 <7.0.0'
-  analyzer_plugin: ^0.11.0
-  collection: ^1.15.0-nullsafety.4
+  analysis_server_plugin: ^0.3.20
+  analyzer: ^14.1.0
+  collection: ^1.19.0
   meta: ^1.16.0
   # Upon release, this should be pinned to the over_react version from ../../pubspec.yaml
   # so that it always resolves to the same version of over_react that the user has pulled in,
   # and thus has the same boilerplate parsing code that's running in the builder.
-  over_react: 5.7.0
+  over_react: 5.8.0
   path: ^1.5.1
   source_span: ^1.7.0
-  yaml: ^3.0.0
+  yaml: ^3.1.0
 dev_dependencies:
+  analyzer_testing: ^0.3.0
   args: ^2.0.0
-  build: ^2.0.0
-  build_test: ^2.0.0
-  convert: ^3.0.0
-  crypto: ^3.0.0
-  dart_dev: ^4.0.0
-  dart_style: ^2.0.0
-  dependency_validator: ^3.0.0
-  glob: ^2.0.0
-  io: ^1.0.0
-  logging: ^1.0.1
-  markdown: ^4.0.0
+  dart_style: ^3.0.0
   test: ^1.14.0
   test_reflective_loader: ^0.2.0
-  uuid: '>3.0.0 <5.0.0'
-  workiva_analysis_options: ^1.1.0
 workiva:
   core_checks:
     react_boilerplate: disabled
@@ -42,6 +31,6 @@ workiva:
 #
 # In CI, this should also be the path to the over_react checkout
 #
-# dependency_overrides:
-#   over_react:
-#     path: /Users/me/workspaces/over_react
+dependency_overrides:
+  over_react:
+    path: ../..

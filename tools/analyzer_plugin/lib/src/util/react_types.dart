@@ -77,7 +77,7 @@ extension ElementPackageUtils on Element {
       name == typeName && isDeclaredInPackage(packageName);
 
   bool isDeclaredInPackage(String packageName) {
-    final uri = source?.uri;
+    final uri = library?.firstFragment.source.uri;
     return uri != null && isUriWithinPackage(uri, packageName);
   }
 }

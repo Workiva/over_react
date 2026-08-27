@@ -194,8 +194,8 @@ class BoilerplateValidatorDiagnostic extends DiagnosticContributor {
     }
 
     // Compute errors related to part directives.
-    final anyUnitHasDeclarations = hasDeclarations || result.libraryElement.units.any((unit) {
-      final path = result.session.uriConverter.uriToPath(unit.source.uri);
+    final anyUnitHasDeclarations = hasDeclarations || result.libraryElement.fragments.any((fragment) {
+      final path = result.session.uriConverter.uriToPath(fragment.source.uri);
       if (path == null) return false;
       final unitResult = result.session.getParsedUnit(path);
       if (unitResult is! ParsedUnitResult) return false;
