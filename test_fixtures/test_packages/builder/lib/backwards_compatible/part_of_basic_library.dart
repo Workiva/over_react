@@ -1,4 +1,3 @@
-//@dart=2.11
 part of basic.library;
 
 @Factory()
