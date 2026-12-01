@@ -2,7 +2,7 @@ part of basic.library;
 
 @AbstractProps()
 class _$SuperPartOfLibProps extends UiProps {
-  String superProp;
+  String? superProp;
 }
 
 @AbstractComponent()
@@ -23,7 +23,7 @@ UiFactory<SubPartOfLibProps> SubPartOfLib = _$SubPartOfLib;
 
 @Props()
 class _$SubPartOfLibProps extends SuperPartOfLibProps {
-  String subProp;
+  String? subProp;
 }
 
 @Component()

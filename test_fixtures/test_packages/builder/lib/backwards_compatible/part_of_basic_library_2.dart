@@ -7,7 +7,7 @@ class SuperPartOfLibProps extends _$SuperPartOfLibProps with _$SuperPartOfLibPro
 @AbstractProps()
 class _$SuperPartOfLibProps extends UiProps {
 
-  String superProp;
+  String? superProp;
 }
 
 @AbstractComponent()
@@ -34,7 +34,7 @@ class SubPartOfLibProps extends _$SubPartOfLibProps with _$SubPartOfLibPropsAcce
 // Heads up: props class inheritance doesn't work properly currently
 class _$SubPartOfLibProps extends SuperPartOfLibProps {
 
-  String subProp;
+  String? subProp;
 }
 
 @Component()

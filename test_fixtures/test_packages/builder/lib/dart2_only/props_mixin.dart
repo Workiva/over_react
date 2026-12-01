@@ -8,7 +8,7 @@ abstract class _$ExamplePropsMixinClass implements UiProps {
   @override
   Map get props;
 
-  String propMixin1;
+  String? propMixin1;
 }
 
 @deprecated
@@ -18,7 +18,7 @@ abstract class _$MixesInOtherMixinMixin<T extends Iterable, U>
   @override
   Map get props;
 
-  String otherPropMixin;
+  String? otherPropMixin;
 }
 
 @deprecated
@@ -27,6 +27,6 @@ abstract class _$_PrivateMixin implements UiProps {
   @override
   Map get props;
 
-  String privatePropMixin;
+  String? privatePropMixin;
 }
 

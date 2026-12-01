@@ -5,7 +5,7 @@ UiFactory<BasicPartOfLibProps> BasicPartOfLib = _$BasicPartOfLib;
 
 @Props()
 class _$BasicPartOfLibProps extends UiProps {
-  String basicProp;
+  String? basicProp;
 }
 
 @Component()

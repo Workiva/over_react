@@ -11,13 +11,13 @@ class _$BasicProps extends UiProps {
   /// Test that doc comment is copied over.
   @deprecated
   @requiredProp
-  String basicProp;
+  String? basicProp;
 
-  String basic1;
-  String basic2;
-  String basic3;
-  String basic4;
-  String basic5;
+  String? basic1;
+  String? basic2;
+  String? basic3;
+  String? basic4;
+  String? basic5;
 
   static const String defaultProps = 'some_default_props';
   static String get defaultGetter => 'some_defualt_getter';

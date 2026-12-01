@@ -13,12 +13,12 @@ class _$BasicPartOfLibProps extends UiProps
     with  ExamplePropsMixinClass, $ExamplePropsMixinClass {
 
   /// Test that doc comment is copied over.
-  String basicProp;
-  String basic1;
-  String basic2;
-  String basic3;
-  String basic4;
-  String basic5;
+  String? basicProp;
+  String? basic1;
+  String? basic2;
+  String? basic3;
+  String? basic4;
+  String? basic5;
 }
 
 abstract class BasicPartOfLibState extends _$BasicPartOfLibState with _$BasicPartOfLibStateAccessorsMixin {
@@ -29,7 +29,7 @@ abstract class BasicPartOfLibState extends _$BasicPartOfLibState with _$BasicPar
 class _$BasicPartOfLibState extends UiState
     with ExampleStateMixinClass, $ExampleStateMixinClass {
 
-  String basicState;
+  String? basicState;
 }
 
 @Component()

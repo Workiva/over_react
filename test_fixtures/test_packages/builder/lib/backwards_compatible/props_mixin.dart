@@ -9,7 +9,7 @@ abstract class ExamplePropsMixinClass implements UiProps {
 
   static const PropsMeta meta = _$metaForExamplePropsMixinClass;
 
-  String propMixin1;
+  String? propMixin1;
 }
 
 @PropsMixin()
@@ -20,6 +20,6 @@ abstract class MixesInOtherMixinMixin<T extends Iterable, U>
 
   static const PropsMeta meta = _$metaForMixesInOtherMixinMixin;
 
-  String otherPropMixin;
+  String? otherPropMixin;
 }
 

@@ -8,6 +8,6 @@ abstract class _$ExampleStateMixinClass implements UiState {
   @override
   Map get state;
 
-  String stateMixin1;
+  String? stateMixin1;
 }
 

@@ -9,6 +9,6 @@ abstract class ExampleStateMixinClass implements UiState {
 
   static const StateMeta meta = _$metaForExampleStateMixinClass;
 
-  String stateMixin1;
+  String? stateMixin1;
 }
 

@@ -7,13 +7,13 @@ UiFactory<BasicProps> Basic = _$Basic; // ignore: undefined_identifier
 mixin BasicProps on UiProps {
   @deprecated
   @requiredProp
-  String basicProp;
+  String? basicProp;
 
-  String basic1;
-  String basic2;
-  String basic3;
-  String basic4;
-  String basic5;
+  String? basic1;
+  String? basic2;
+  String? basic3;
+  String? basic4;
+  String? basic5;
 }
 
 class BasicComponent extends UiComponent2<BasicProps> {
