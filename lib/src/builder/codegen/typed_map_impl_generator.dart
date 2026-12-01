@@ -96,7 +96,7 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
 
     // _$$FooProps _$Foo([Map? backingProps]) => _$$FooProps(backingProps);
     outputContentsBuffer.writeln(
-        '${names.implName} ${factoryNames.first.implName}([Map${'?'} backingProps])'
+        '${names.implName} ${factoryNames.first.implName}([Map? backingProps])'
         ' => ${names.implName}(backingProps);');
   }
 
@@ -179,7 +179,7 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
       ..write(_generateImplClassHeader())
       ..writeln(' {')
       // Constructor
-      ..writeln('  ${names.implName}([Map${'?'} backingMap])' +
+      ..writeln('  ${names.implName}([Map? backingMap])' +
           (_extendsGeneratedBase
               ? ' : super(backingMap);'
               : ' : this.$propsOrState = backingMap ?? JsBackedMap();'));
