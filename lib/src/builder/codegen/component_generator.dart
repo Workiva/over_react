@@ -16,9 +16,6 @@ import '../parsing.dart';
 import 'names.dart';
 import 'util.dart';
 
-// FIXME remove
-const nullSafety = true;
-
 /// Base class for generating concrete and component class implementations.
 abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
   ComponentGenerator._();
@@ -62,7 +59,7 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
       // implemented for Component2.
       // This implementation here is necessary so that mixin accesses aren't compiled as index$ax
       outputContentsBuffer
-        ..writeln('  ${nullSafety ? 'late ' : ''}${propsNames.implName} _cachedTypedProps;')
+        ..writeln('  ${'late '}${propsNames.implName} _cachedTypedProps;')
         ..writeln()
         ..writeln('  @override')
         ..writeln('  ${propsNames.implName} get props => _cachedTypedProps;')
@@ -84,7 +81,7 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
         ..writeln()
         ..writeln('  @override')
         ..writeln(
-            '  ${propsNames.implName} typedPropsFactoryJs(JsBackedMap${nullSafety ? '?' : ''} backingMap)'
+            '  ${propsNames.implName} typedPropsFactoryJs(JsBackedMap${'?'} backingMap)'
             ' => ${propsNames.implName}(backingMap);')
         ..writeln();
     }
@@ -92,14 +89,14 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
     outputContentsBuffer
       ..writeln('  @override')
       ..writeln(
-          '  ${propsNames.implName} typedPropsFactory(Map${nullSafety ? '?' : ''} backingMap) => ${propsNames.implName}(backingMap);')
+          '  ${propsNames.implName} typedPropsFactory(Map${'?'} backingMap) => ${propsNames.implName}(backingMap);')
       ..writeln();
 
     if (hasState) {
       final stateNames = this.stateNames!;
       if (isComponent2) {
         outputContentsBuffer
-          ..writeln('  ${nullSafety ? 'late ' : ''}${stateNames.implName} _cachedTypedState;')
+          ..writeln('  ${'late '}${stateNames.implName} _cachedTypedState;')
           ..writeln('  @override')
           ..writeln('  ${stateNames.implName} get state => _cachedTypedState;')
           ..writeln()
@@ -114,14 +111,14 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
           ..writeln()
           ..writeln('  @override ')
           ..writeln(
-              '  ${stateNames.implName} typedStateFactoryJs(JsBackedMap${nullSafety ? '?' : ''} backingMap)'
+              '  ${stateNames.implName} typedStateFactoryJs(JsBackedMap${'?'} backingMap)'
               ' => ${stateNames.implName}(backingMap);')
           ..writeln();
       }
       outputContentsBuffer
         ..writeln('  @override')
         ..writeln(
-            '  ${stateNames.implName} typedStateFactory(Map${nullSafety ? '?' : ''} backingMap)'
+            '  ${stateNames.implName} typedStateFactory(Map${'?'} backingMap)'
             ' => ${stateNames.implName}(backingMap);')
         ..writeln();
     }

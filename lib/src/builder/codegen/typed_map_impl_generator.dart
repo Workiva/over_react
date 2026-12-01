@@ -21,8 +21,6 @@ import 'names.dart';
 import 'util.dart';
 import 'package:over_react/src/component_declaration/annotations.dart' as annotations;
 
-// FIXME remove
-const nullSafety = true;
 
 /// Base class for generating concrete factory and props/state class implementations.
 abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
@@ -98,7 +96,7 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
 
     // _$$FooProps _$Foo([Map? backingProps]) => _$$FooProps(backingProps);
     outputContentsBuffer.writeln(
-        '${names.implName} ${factoryNames.first.implName}([Map${nullSafety ? '?' : ''} backingProps])'
+        '${names.implName} ${factoryNames.first.implName}([Map${'?'} backingProps])'
         ' => ${names.implName}(backingProps);');
   }
 
@@ -181,7 +179,7 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
       ..write(_generateImplClassHeader())
       ..writeln(' {')
       // Constructor
-      ..writeln('  ${names.implName}([Map${nullSafety ? '?' : ''} backingMap])' +
+      ..writeln('  ${names.implName}([Map${'?'} backingMap])' +
           (_extendsGeneratedBase
               ? ' : super(backingMap);'
               : ' : this.$propsOrState = backingMap ?? JsBackedMap();'));
@@ -233,17 +231,6 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
         ..writeln('  @override')
         ..writeln(
             '  String \$getPropKey(void Function(Map m) accessMap) => $topLevelGetPropKeyAliasName(accessMap, (map) => ${names.implName}(map));');
-
-      if (!nullSafety) {
-        buffer
-          ..writeln()
-          ..writeln('  @override')
-          ..writeln('  // ignore: must_call_super')
-          ..writeln('  validateRequiredProps() {')
-          ..writeln(
-              '    // Disable required prop validation, until this component is null safe, by not calling super.')
-          ..writeln('  }');
-      }
     }
     final requiredPropNamesToSkipValidation = this.requiredPropNamesToSkipValidation;
     if (requiredPropNamesToSkipValidation != null && requiredPropNamesToSkipValidation.isNotEmpty) {
