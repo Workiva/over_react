@@ -50,13 +50,13 @@ main() {
       final errorCollector = ErrorCollector.log(sourceFile, logger);
 
       declarations = parseAndValidateDeclarations(unit, errorCollector);
-      implGenerator = ImplGenerator(logger, sourceFile, nullSafety: true);
+      implGenerator = ImplGenerator(logger, sourceFile);
     }
 
     void setUpAndGenerate(String source) {
       setUpAndParse(source);
 
-      implGenerator = ImplGenerator(logger, sourceFile, nullSafety: true);
+      implGenerator = ImplGenerator(logger, sourceFile);
       declarations.forEach(implGenerator!.generate);
     }
 

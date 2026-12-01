@@ -23,30 +23,28 @@ import 'util.dart';
 
 /// Base class for generating getters/setters for props/state fields, as well as meta constants.
 abstract class TypedMapAccessorsGenerator extends BoilerplateDeclarationGenerator {
-  bool get nullSafety;
-
   TypedMapAccessorsGenerator();
 
   // Provide factory constructors since they make invocations easier to read and tell apart
   // than all of the different subclasses.
 
-  factory TypedMapAccessorsGenerator.propsMixin(PropsMixinDeclaration decl,
-      {required bool nullSafety}) = _TypedMapMixinAccessorsGenerator.props;
+  factory TypedMapAccessorsGenerator.propsMixin(PropsMixinDeclaration decl) =
+      _TypedMapMixinAccessorsGenerator.props;
 
-  factory TypedMapAccessorsGenerator.stateMixin(StateMixinDeclaration decl,
-      {required bool nullSafety}) = _TypedMapMixinAccessorsGenerator.state;
+  factory TypedMapAccessorsGenerator.stateMixin(StateMixinDeclaration decl) =
+      _TypedMapMixinAccessorsGenerator.state;
 
-  factory TypedMapAccessorsGenerator.legacyProps(LegacyClassComponentDeclaration decl,
-      {required bool nullSafety}) = _LegacyTypedMapAccessorsGenerator.props;
+  factory TypedMapAccessorsGenerator.legacyProps(LegacyClassComponentDeclaration decl) =
+      _LegacyTypedMapAccessorsGenerator.props;
 
-  factory TypedMapAccessorsGenerator.legacyState(LegacyClassComponentDeclaration decl,
-      {required bool nullSafety}) = _LegacyTypedMapAccessorsGenerator.state;
+  factory TypedMapAccessorsGenerator.legacyState(LegacyClassComponentDeclaration decl) =
+      _LegacyTypedMapAccessorsGenerator.state;
 
-  factory TypedMapAccessorsGenerator.legacyAbstractProps(LegacyAbstractPropsDeclaration decl,
-      {required bool nullSafety}) = _LegacyTypedMapAccessorsGenerator.abstractProps;
+  factory TypedMapAccessorsGenerator.legacyAbstractProps(LegacyAbstractPropsDeclaration decl) =
+      _LegacyTypedMapAccessorsGenerator.abstractProps;
 
-  factory TypedMapAccessorsGenerator.legacyAbstractState(LegacyAbstractStateDeclaration decl,
-      {required bool nullSafety}) = _LegacyTypedMapAccessorsGenerator.abstractState;
+  factory TypedMapAccessorsGenerator.legacyAbstractState(LegacyAbstractStateDeclaration decl) =
+      _LegacyTypedMapAccessorsGenerator.abstractState;
 
   TypedMapType get type;
 
@@ -529,16 +527,13 @@ class _TypedMapMixinAccessorsGenerator extends TypedMapAccessorsGenerator {
   @override
   final Version version;
 
-  @override
-  final bool nullSafety;
-
-  _TypedMapMixinAccessorsGenerator.props(PropsMixinDeclaration decl, {required this.nullSafety})
+  _TypedMapMixinAccessorsGenerator.props(PropsMixinDeclaration decl)
       : member = decl.mixin,
         names = TypedMapNames(decl.mixin.name.name),
         version = decl.version,
         type = TypedMapType.propsMixin;
 
-  _TypedMapMixinAccessorsGenerator.state(StateMixinDeclaration decl, {required this.nullSafety})
+  _TypedMapMixinAccessorsGenerator.state(StateMixinDeclaration decl)
       : member = decl.mixin,
         names = TypedMapNames(decl.mixin.name.name),
         version = decl.version,
@@ -570,32 +565,25 @@ class _LegacyTypedMapAccessorsGenerator extends TypedMapAccessorsGenerator {
   @override
   final Version version;
 
-  @override
-  final bool nullSafety;
-
-  _LegacyTypedMapAccessorsGenerator.props(LegacyClassComponentDeclaration decl,
-      {required this.nullSafety})
+  _LegacyTypedMapAccessorsGenerator.props(LegacyClassComponentDeclaration decl)
       : member = decl.props,
         names = TypedMapNames(decl.props.name.name),
         version = decl.version,
         type = TypedMapType.props;
 
-  _LegacyTypedMapAccessorsGenerator.state(LegacyClassComponentDeclaration decl,
-      {required this.nullSafety})
+  _LegacyTypedMapAccessorsGenerator.state(LegacyClassComponentDeclaration decl)
       : member = decl.state!,
         names = TypedMapNames(decl.state!.name.name),
         version = decl.version,
         type = TypedMapType.state;
 
-  _LegacyTypedMapAccessorsGenerator.abstractProps(LegacyAbstractPropsDeclaration decl,
-      {required this.nullSafety})
+  _LegacyTypedMapAccessorsGenerator.abstractProps(LegacyAbstractPropsDeclaration decl)
       : member = decl.props,
         names = TypedMapNames(decl.props.name.name),
         version = decl.version,
         type = TypedMapType.abstractProps;
 
-  _LegacyTypedMapAccessorsGenerator.abstractState(LegacyAbstractStateDeclaration decl,
-      {required this.nullSafety})
+  _LegacyTypedMapAccessorsGenerator.abstractState(LegacyAbstractStateDeclaration decl)
       : member = decl.state,
         names = TypedMapNames(decl.state.name.name),
         version = decl.version,

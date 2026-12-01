@@ -16,6 +16,9 @@ import '../parsing.dart';
 import 'names.dart';
 import 'util.dart';
 
+// FIXME remove
+const nullSafety = true;
+
 /// Base class for generating concrete and component class implementations.
 abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
   ComponentGenerator._();
@@ -23,11 +26,11 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
   // Provide factory constructors since they make invocations easier to read and tell apart
   // than all of the different subclasses.
 
-  factory ComponentGenerator(ClassComponentDeclaration declaration, {required bool nullSafety}) =
+  factory ComponentGenerator(ClassComponentDeclaration declaration) =
       _ComponentGenerator;
 
-  factory ComponentGenerator.legacy(LegacyClassComponentDeclaration declaration,
-      {required bool nullSafety}) = _LegacyComponentGenerator;
+  factory ComponentGenerator.legacy(LegacyClassComponentDeclaration declaration) =
+      _LegacyComponentGenerator;
 
   TypedMapNames get propsNames;
   TypedMapNames? get stateNames;
@@ -38,7 +41,6 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
   bool get hasState;
   bool get isComponent2;
   String get defaultConsumedPropsImpl;
-  bool get nullSafety;
 
   @override
   void generate() {
@@ -158,10 +160,7 @@ class _ComponentGenerator extends ComponentGenerator {
   @override
   final FactoryNames factoryNames;
 
-  @override
-  final bool nullSafety;
-
-  _ComponentGenerator(this.declaration, {required this.nullSafety})
+  _ComponentGenerator(this.declaration)
       : this.propsNames = TypedMapNames(declaration.props.either.name.name),
         this.stateNames =
             declaration.state == null ? null : TypedMapNames(declaration.state!.either.name.name),
@@ -210,10 +209,7 @@ class _LegacyComponentGenerator extends ComponentGenerator {
   @override
   final FactoryNames factoryNames;
 
-  @override
-  final bool nullSafety;
-
-  _LegacyComponentGenerator(this.declaration, {required this.nullSafety})
+  _LegacyComponentGenerator(this.declaration)
       : this.propsNames = TypedMapNames(declaration.props.name.name),
         this.stateNames =
             declaration.state == null ? null : TypedMapNames(declaration.state!.name.name),

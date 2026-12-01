@@ -154,7 +154,7 @@ class OverReactBuilder extends Builder {
       // Validate boilerplate declarations and generate if there aren't any errors.
       //
 
-      final generator = ImplGenerator(log, sourceFile, nullSafety: nullSafety);
+      final generator = ImplGenerator(log, sourceFile);
 
       for (final declaration in declarations) {
         hadErrors = false;
