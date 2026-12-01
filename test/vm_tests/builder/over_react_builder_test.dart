@@ -125,6 +125,41 @@ main() {
               '\nstderr: ${build.stderr}');
     }
 
+    /// Runs build_runner for a specific file, verifies it succeeded and produced output, and returns that output.
+    String buildAndReadOutput(String sourceFilePath) {
+      final build = buildFile(sourceFilePath);
+
+      expect(build.exitCode, 0,
+          reason: 'build should have succeeded.'
+              '\nstdout: ${build.stdout}'
+              '\nstderr: ${build.stderr}');
+
+      final expectedGeneratedFile = File(generatedOutputPath(sourceFilePath));
+      expect(expectedGeneratedFile.existsSync(), isTrue,
+          reason:
+              'File should have been generated: ${expectedGeneratedFile.path}.\n\nBuild output:\n${build.stdout}\n${build.stderr}');
+
+      return expectedGeneratedFile.readAsStringSync();
+    }
+
+    group('language version comments:', () {
+      test('copies the library\'s language version comment into the generated part', () {
+        expect(buildAndReadOutput('language_version/with_comment.dart'),
+            startsWith('// @dart=2.19\n// GENERATED CODE - DO NOT MODIFY BY HAND\n'));
+      });
+
+      test('copies the library\'s language version comment when declarations are in a part', () {
+        expect(buildAndReadOutput('language_version/with_comment_library.dart'),
+            startsWith('// @dart=2.19\n// GENERATED CODE - DO NOT MODIFY BY HAND\n'));
+      });
+
+      test('does not add a language version comment when the library has none', () {
+        final output = buildAndReadOutput('mixin_based/basic.dart');
+        expect(output, startsWith('// GENERATED CODE - DO NOT MODIFY BY HAND\n'));
+        expect(output, isNot(contains('// @dart=')));
+      });
+    });
+
     test('does not produce a build output for a file with no over_react annotations', () async {
       await checkNoOutputForFile('no_annotations.dart');
     });
