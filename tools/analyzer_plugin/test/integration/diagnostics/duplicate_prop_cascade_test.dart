@@ -34,7 +34,7 @@ final Custom = uiFunction<CustomProps>(
   (props) {
     return null;
   },
-  _$CustomConfig, // ignore: undefined_identifier
+  _$CustomConfig, // ignore: undefined_unqualified_name_read
 );
 ''';
 

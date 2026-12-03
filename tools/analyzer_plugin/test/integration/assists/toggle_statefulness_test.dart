@@ -73,7 +73,7 @@ class TestComponent extends UiComponent<TestProps> {
 import 'package:over_react/over_react.dart';
 part '{{FILE_BASENAME_WITHOUT_EXTENSION}}.over_react.g.dart';
 
-UiFactory<TestProps> Test = _\$Test; // ignore: undefined_identifier
+UiFactory<TestProps> Test = _\$Test; // ignore: undefined_unqualified_name_read
 
 mixin TestProps on UiProps {}
 
@@ -197,7 +197,7 @@ class TestComponent extends UiStatefulComponent<TestProps, TestState> {
 import 'package:over_react/over_react.dart';
 part '{{FILE_BASENAME_WITHOUT_EXTENSION}}.over_react.g.dart';
 
-UiFactory<FooProps> Foo = _$Foo; // ignore: undefined_identifier
+UiFactory<FooProps> Foo = _$Foo; // ignore: undefined_unqualified_name_read
 
 mixin FooProps on UiProps {}
 

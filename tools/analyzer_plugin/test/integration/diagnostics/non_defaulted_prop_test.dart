@@ -41,7 +41,7 @@ final Foo = uiFunction<FooProps>(
       ..hidden = props.hidden
     )(content, requiredNullable);
   },
-  _$FooConfig, // ignore: undefined_identifier
+  _$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''');
     expect(await getAllErrors(source), isEmpty);
@@ -70,7 +70,7 @@ final Foo = uiFunction<FooProps>(
       ..hidden = props.hidden
     )(props.content, props.requiredNullable);
   },
-  _$FooConfig, // ignore: undefined_identifier
+  _$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''');
     expect(await getAllErrors(source), isEmpty);
@@ -92,7 +92,7 @@ final Foo = uiFunction<FooProps>(
     
     return Dom.div()($propUsage);
   },
-  _\$FooConfig, // ignore: undefined_identifier
+  _\$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''';
     var source = newSource(contents('props.content'));
@@ -124,7 +124,7 @@ final Foo = uiFunction<FooProps>(
     
     return Dom.div()($propUsage);
   },
-  _\$FooConfig, // ignore: undefined_identifier
+  _\$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''';
     var source = newSource(contents('props.content'));
@@ -175,7 +175,7 @@ final Foo = uiFunction<FooProps>(
       ..hidden = props.hidden
     )(content, props.moreContent);
   },
-  _$FooConfig, // ignore: undefined_identifier
+  _$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''');
 
@@ -228,7 +228,7 @@ final Foo = uiFunction<FooProps>(
       ..hidden = defaultHidden
     )(content, props.moreContent);
   },
-  _$FooConfig, // ignore: undefined_identifier
+  _$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''', path: source.uri.path));
   }

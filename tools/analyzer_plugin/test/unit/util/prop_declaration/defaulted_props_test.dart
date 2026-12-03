@@ -117,7 +117,7 @@ void main() {
             
             // ignore: undefined_class, mixin_of_non_class
             class NonSharedComponent1WithDefaultsProps extends _$NonSharedComponent1WithDefaultsProps with _$NonSharedComponent1WithDefaultsPropsAccessorsMixin {
-              // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+              // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
               static const PropsMeta meta = _$metaForNonSharedComponent1WithDefaultsProps;
             }
             

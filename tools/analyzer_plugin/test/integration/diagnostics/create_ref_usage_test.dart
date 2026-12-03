@@ -39,7 +39,7 @@ import 'package:over_react/over_react.dart';
 
 part '{{FILE_BASENAME_WITHOUT_EXTENSION}}.over_react.g.dart';
 
-UiFactory<FooProps> Foo = castUiFactory(_$Foo); // ignore: undefined_identifier
+UiFactory<FooProps> Foo = castUiFactory(_$Foo); // ignore: undefined_unqualified_name_read
 
 mixin FooProps on UiProps {}
 
@@ -71,7 +71,7 @@ final Foo = uiFunction<FooProps>(
     
     return (Dom.div()..ref = ref)();
   },
-  _$FooConfig, // ignore: undefined_identifier
+  _$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''');
     expect(await getAllErrors(source), isEmpty);
@@ -91,7 +91,7 @@ final Foo = uiFunction<FooProps>(
     
     return Dom.div()(createRef());
   },
-  _$FooConfig, // ignore: undefined_identifier
+  _$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''');
     expect(await getAllErrors(source), isEmpty);
@@ -128,7 +128,7 @@ final Foo = uiFunction<FooProps>(
     
     return (Dom.div()..ref = ref)();
   },
-  _\$FooConfig, // ignore: undefined_identifier
+  _\$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''';
     await _expectErrorAndFix(content('createRef'), content('useRef'));
@@ -148,7 +148,7 @@ final Foo = or.uiFunction<FooProps>(
     
     return (or.Dom.div()..ref = ref)();
   },
-  _\$FooConfig, // ignore: undefined_identifier
+  _\$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''';
     await _expectErrorAndFix(content('createRef'), content('useRef'));
@@ -170,7 +170,7 @@ final Foo = uiFunction<FooProps>(
     
     return (Dom.div()..ref = ref)();
   },
-  _\$FooConfig, // ignore: undefined_identifier
+  _\$FooConfig, // ignore: undefined_unqualified_name_read
 );
 ''';
     await _expectErrorAndFix(content('createRef'), content('useRef'));
