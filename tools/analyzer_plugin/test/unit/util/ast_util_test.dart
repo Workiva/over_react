@@ -17,6 +17,10 @@ void main() {
       expect(allDescendants(unit), [
         isA<ClassDeclaration>(), // class A {}
         isA<ClassDeclaration>(), // class B {}
+        isA<NameWithTypeParameters>(), // A
+        isA<BlockClassBody>(), // {...}
+        isA<NameWithTypeParameters>(), // B
+        isA<BlockClassBody>(), // {}
         isA<FieldDeclaration>(), // var field;
         isA<VariableDeclarationList>(), // field
         isA<VariableDeclaration>(), // field
@@ -207,10 +211,10 @@ void main() {
               print(Foo);
             }
           ''')).unit;
-          final usage = getAllPrintedExpressions(unit).single as Identifier;
-          expect(usage.name, 'Foo', reason: 'test setup check');
-          expect(usage.element, isNotNull, reason: 'test setup check');
-          expect((lookUpDeclaration(usage.element!, unit)! as ClassDeclaration).namePart.typeName.lexeme, 'Foo');
+          final usage = getAllPrintedExpressions(unit).single as TypeLiteral;
+          expect(usage.type.name.lexeme, 'Foo', reason: 'test setup check');
+          expect(usage.type.element, isNotNull, reason: 'test setup check');
+          expect((lookUpDeclaration(usage.type.element!, unit)! as ClassDeclaration).namePart.typeName.lexeme, 'Foo');
         });
 
         group('returns null when', () {

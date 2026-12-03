@@ -21,7 +21,7 @@ import 'exhaustive_deps_test_cases.dart' as test_cases;
 void main() {
   group('ExhaustiveDeps', () {
     String getPreamble([String fileName = 'test.dart']) => '''
-// ignore_for_file: unused_import, unused_local_variable
+// ignore_for_file: unused_import, unused_local_variable, unused_element
     
 import 'dart:html';
 

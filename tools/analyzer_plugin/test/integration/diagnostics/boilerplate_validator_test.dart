@@ -215,7 +215,6 @@ class FooProps = UiProps with FooPropsMixin;
     expect(errors.dartErrors, unorderedEquals(<dynamic>[
       isA<AnalysisError>().havingCode('undefined_unqualified_name_read'),
       isA<AnalysisError>().havingCode('extra_positional_arguments_could_be_named'),
-      isA<AnalysisError>().havingCode('const_with_non_constant_argument'),
     ]), reason: 'should have expected Dart SDK errors from incomplete annotation');
 
     // Verify that there are no plugin error notifications.

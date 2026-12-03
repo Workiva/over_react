@@ -3266,7 +3266,7 @@ final Map<String, List<Map<String, Object>>> tests = {
           over_react.useMemo(() {
             print(props.bar);
           }, []);
-          // ignore: undefined_unqualified_name_read
+          // ignore: undefined_prefixed_name_read
           over_react.notReactiveHook(() {
             print(props.bar);
           }, []);
@@ -3299,7 +3299,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3334,7 +3334,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3369,7 +3369,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3404,7 +3404,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3439,7 +3439,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3474,7 +3474,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, [props.bar]);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3497,7 +3497,7 @@ final Map<String, List<Map<String, Object>>> tests = {
           over_react.useEffect(() {
             print(props.bar);
           }, []);
-          // ignore: undefined_unqualified_name_read
+          // ignore: undefined_prefixed_name_read
           over_react.useCustomEffect(() {
             print(props.bar);
           }, []);
@@ -3524,7 +3524,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, []);
@@ -3550,7 +3550,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, []);
@@ -3576,7 +3576,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, [props.bar]);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, []);
@@ -3602,7 +3602,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_unqualified_name_read
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, [props.bar]);

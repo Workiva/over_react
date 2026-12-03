@@ -161,6 +161,7 @@ final Foo = uiFunction<FooProps>(
     final name = props.name ?? 'Jane';
     
     // Some other logic
+    // ignore: unused_element
     void helperFunction() => print('hello');
     // ignore: unused_local_variable
     const a = 25;
@@ -214,6 +215,7 @@ final Foo = uiFunction<FooProps>(
     final name = props.name ?? 'Jane';
     
     // Some other logic
+    // ignore: unused_element
     void helperFunction() => print('hello');
     // ignore: unused_local_variable
     const a = 25;
