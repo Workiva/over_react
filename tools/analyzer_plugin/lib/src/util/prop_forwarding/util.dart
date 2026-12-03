@@ -13,8 +13,8 @@ DartType? getTypeOfPropsInEnclosingInterface(AstNode node) {
 
 InterfaceElement? _getEnclosingInterface(AstNode node) {
   for (final ancestor in node.ancestors) {
-    if (ancestor is ClassDeclaration) return ancestor.declaredFragment?.element as InterfaceElement?;
-    if (ancestor is MixinDeclaration) return ancestor.declaredFragment?.element as InterfaceElement?;
+    if (ancestor is ClassDeclaration) return ancestor.declaredFragment?.element;
+    if (ancestor is MixinDeclaration) return ancestor.declaredFragment?.element;
     if (ancestor is ExtensionDeclaration) {
       return ancestor.declaredFragment?.element.extendedType.typeOrBound.tryCast<InterfaceType>()?.element;
     }

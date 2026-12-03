@@ -130,7 +130,7 @@ PropForwardingConfig? parseEnclosingClassComponentConsumedProps(AstNode node) {
 
   // The default is only props declared in enclosingComponentPropsClass for legacy boilerplate, and empty for non-legacy boilerplate.
   if (consumedPropsGetter == null) {
-    final isLegacy = (enclosingClass?.declaredFragment?.element as InterfaceElement?)?.isLegacyComponentClass ?? false;
+    final isLegacy = enclosingClass?.declaredFragment?.element.isLegacyComponentClass ?? false;
     return isLegacy ? PropForwardingConfig.allExceptFor({enclosingComponentPropsClass}) : PropForwardingConfig.only({});
   }
 
