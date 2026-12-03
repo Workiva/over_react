@@ -60,7 +60,7 @@ List<FieldElement> getAllProps(InterfaceElement propsElement) {
 
     for (final field in interface.fields) {
       if (field.isStatic) continue;
-      if (field.firstFragment.nameOffset == null) continue;
+      if (!field.isOriginDeclaration) continue;
 
       final accessorAnnotation = _getAccessorAnnotation(field.metadata.annotations);
       final isNoGenerate =
