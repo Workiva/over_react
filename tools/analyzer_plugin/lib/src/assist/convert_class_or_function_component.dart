@@ -158,8 +158,15 @@ class ConvertClassOrFunctionComponentAssistContributor extends AssistContributor
       final insertionLocation = (node
                   .thisOrAncestorOfType<CompilationUnit>()
                   ?.declarations
-                  .whereType<ClassDeclaration>()
-                  .firstWhereOrNull((element) => element.namePart.typeName.lexeme == propsClassName) as CompilationUnitMember? ??
+                  .firstWhereOrNull((element) {
+                    final name = switch (element) {
+                      ClassDeclaration() => element.namePart.typeName.lexeme,
+                      ClassTypeAlias() => element.name.lexeme,
+                      MixinDeclaration() => element.name.lexeme,
+                      CompilationUnitMember() => null,
+                    };
+                    return name != null && name == propsClassName;
+                  }) ??
               factoryInitializer.thisOrAncestorOfType<CompilationUnitMember>()!)
           .end;
 

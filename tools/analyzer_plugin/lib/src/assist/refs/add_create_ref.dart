@@ -188,14 +188,14 @@ Pair<int, AstNode> _getRefInsertionLocation(AstNode node, LineInfo lineInfo) {
   final closestUnit = node.thisOrAncestorOfType<CompilationUnit>();
   // For now, don't support expression bodies since we can't easily insert a ref statement
   final closestFunctionBody = node.thisOrAncestorOfType<BlockFunctionBody>();
-  final closestClass = node.thisOrAncestorOfType<ClassDeclaration>();
+  final closestClassBody = node.thisOrAncestorOfType<BlockClassBody>();
 
   AstNode parent;
   int offset;
 
-  if (closestClass != null) {
-    parent = closestClass;
-    offset = nextLine((closestClass.body as BlockClassBody).leftBracket.end, lineInfo);
+  if (closestClassBody != null) {
+    parent = closestClassBody;
+    offset = nextLine(closestClassBody.leftBracket.end, lineInfo);
   } else if (closestFunctionBody != null) {
     parent = closestFunctionBody;
     offset = nextLine(closestFunctionBody.block.leftBracket.end, lineInfo);
