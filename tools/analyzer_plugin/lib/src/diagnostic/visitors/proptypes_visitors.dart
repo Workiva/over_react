@@ -13,7 +13,7 @@ class PropTypesVisitor extends SimpleAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    if (node.declaredElement?.isComponentClass ?? false) {
+    if (node.declaredFragment?.element.isComponentClass ?? false) {
       node.visitChildren(this);
     }
   }

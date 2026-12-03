@@ -56,11 +56,16 @@ class BoolPropNameReadabilityDiagnostic extends DiagnosticContributor {
       for (final field in fields) {
         for (final variable in field.fields.variables) {
           final propName = variable.name.lexeme;
-          if (variable.declaredElement?.type != typeProvider.boolType) continue;
+          if (variable.declaredFragment?.element.type != typeProvider.boolType) continue;
 
           final readability = checkBoolPropReadability(propName);
           if (!readability.isReadable) {
-            collector.addError(code, result.locationFor(variable), errorMessageArgs: [propsClass.name, propName]);
+            final propsClassName = switch (propsClass) {
+              ClassDeclaration d => d.namePart.typeName.lexeme,
+              MixinDeclaration d => d.name.lexeme,
+              _ => '<unknown>',
+            };
+            collector.addError(code, result.locationFor(variable), errorMessageArgs: [propsClassName, propName]);
           }
         }
       }
@@ -108,7 +113,7 @@ bool hasBooleanContain(String propName) {
 
 
 class PropFieldVisitor extends SimpleAstVisitor<void> {
-  List<Tuple2<NamedCompilationUnitMember, List<FieldDeclaration>>> propFields = [];
+  List<Tuple2<CompilationUnitMember, List<FieldDeclaration>>> propFields = [];
   @override
   void visitCompilationUnit(CompilationUnit node) {
     node.visitChildren(this);
@@ -119,15 +124,15 @@ class PropFieldVisitor extends SimpleAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    if (node.declaredElement?.isPropsClass ?? false) {
-      propFields.add(Tuple2(node, _getPropFields(node.members)));
+    if (node.declaredFragment?.element.isPropsClass ?? false) {
+      propFields.add(Tuple2(node, _getPropFields(node.body.members)));
     }
   }
 
   @override
   void visitMixinDeclaration(MixinDeclaration node) {
-    if (node.declaredElement?.isPropsClass ?? false) {
-      propFields.add(Tuple2(node, _getPropFields(node.members)));
+    if (node.declaredFragment?.element.isPropsClass ?? false) {
+      propFields.add(Tuple2(node, _getPropFields(node.body.members)));
     }
   }
 }

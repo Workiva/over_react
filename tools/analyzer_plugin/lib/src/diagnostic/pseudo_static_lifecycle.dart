@@ -115,15 +115,15 @@ class LifecycleMethodVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitMixinDeclaration(MixinDeclaration node) {
-    visitClassOrMixinDeclaration(node, node.members);
+    _visitMembers(node.body.members);
   }
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    visitClassOrMixinDeclaration(node, node.members);
+    _visitMembers(node.body.members);
   }
 
-  void visitClassOrMixinDeclaration(NamedCompilationUnitMember node, List<ClassMember> members) {
+  void _visitMembers(List<ClassMember> members) {
     for (final member in members) {
       if (member is MethodDeclaration && staticMethodNames.contains(member.name.lexeme)) {
         final visitor = ReferenceVisitor();

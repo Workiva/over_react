@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:analyzer/file_system/file_system.dart' show ResourceProvider;
-// ignore: implementation_imports
-import 'package:analyzer/src/generated/source.dart' show Source;
+import 'package:analyzer/source/file_source.dart';
+import 'package:analyzer/source/source.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
@@ -46,7 +46,7 @@ abstract class AnalysisDriverTestBase {
     path ??= uniqueSourceFileName();
     contents = substituteSource(contents, path: path);
     final testFilePath = sharedContext.createTestFile(contents, filename: path, topLevelDirectory: topLevelDirectory);
-    return resourceProvider.getFile(testFilePath).createSource();
+    return FileSource(resourceProvider.getFile(testFilePath));
   }
 
   /// Returns [contents] with the following mustache-like templates substituted:

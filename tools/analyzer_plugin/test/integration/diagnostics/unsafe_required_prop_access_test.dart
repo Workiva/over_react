@@ -720,7 +720,7 @@ import 'package:over_react/over_react.dart';
 
 part '{{FILE_BASENAME_WITHOUT_EXTENSION}}.over_react.g.dart';
 
-// ignore_for_file: unused_local_variable
+// ignore_for_file: unused_local_variable, unused_element
 
 UiFactory<HasRequiredProps> HasRequired = castUiFactory(_$HasRequired);
 

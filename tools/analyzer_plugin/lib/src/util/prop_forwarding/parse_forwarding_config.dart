@@ -18,9 +18,9 @@ import 'util.dart';
 ///     ..modifyProps(props.addPropsToForward(exclude: {...}))
 PropForwardingConfig? parsePropsToForwardMethodArgs(ArgumentList argumentList, InterfaceElement propsType) {
   final excludeArg = argumentList.arguments
-      .whereType<NamedExpression>()
-      .firstWhereOrNull((a) => a.name.label.name == 'exclude')
-      ?.expression;
+      .whereType<NamedArgument>()
+      .firstWhereOrNull((a) => a.name.lexeme == 'exclude')
+      ?.argumentExpression;
 
   // With no exclude, the default is the props in the current props type
   if (excludeArg == null || excludeArg is NullLiteral) {
@@ -49,7 +49,7 @@ PropForwardingConfig? parseConsumedProps(Expression consumedProps) {
   //
   //    final consumedProps = props.staticMeta.forMixins({...});
   if (consumedProps is Identifier) {
-    final staticElement = consumedProps.staticElement;
+    final staticElement = consumedProps.element;
     if (staticElement == null) return null;
 
     final variableValue = lookUpVariable(staticElement, consumedProps.root)?.initializer;
@@ -99,7 +99,7 @@ PropForwardingConfig? parseConsumedProps(Expression consumedProps) {
       if (consumedPropElement is Expression) {
         final result = getSimpleTargetAndPropertyName(consumedPropElement, allowMethodInvocation: false);
         if (result != null && result.item2.name == 'meta') {
-          final propsClass = result.item1.staticElement.tryCast<InterfaceElement>();
+          final propsClass = result.item1.element.tryCast<InterfaceElement>();
           if (propsClass != null) {
             excluded.add(propsClass);
             continue;
@@ -126,11 +126,11 @@ PropForwardingConfig? parseEnclosingClassComponentConsumedProps(AstNode node) {
 
   final enclosingClass = node.thisOrAncestorOfType<ClassDeclaration>();
   final consumedPropsGetter =
-      enclosingClass?.members.whereType<MethodDeclaration>().firstWhereOrNull((m) => m.name.lexeme == 'consumedProps');
+      enclosingClass?.body.members.whereType<MethodDeclaration>().firstWhereOrNull((m) => m.name.lexeme == 'consumedProps');
 
   // The default is only props declared in enclosingComponentPropsClass for legacy boilerplate, and empty for non-legacy boilerplate.
   if (consumedPropsGetter == null) {
-    final isLegacy = enclosingClass?.declaredElement?.isLegacyComponentClass ?? false;
+    final isLegacy = enclosingClass?.declaredFragment?.element.isLegacyComponentClass ?? false;
     return isLegacy ? PropForwardingConfig.allExceptFor({enclosingComponentPropsClass}) : PropForwardingConfig.only({});
   }
 
@@ -159,7 +159,7 @@ List<InterfaceElement>? _resolveInterfaceReferences(List<CollectionElement> elem
     // Handle both cases in case it's sometimes one and sometimes the other.
     InterfaceElement? interface;
     if (setElement is Identifier) {
-      interface = setElement.staticElement.tryCast();
+      interface = setElement.element.tryCast();
     } else if (setElement is TypeLiteral) {
       interface = setElement.type.element.tryCast();
     }

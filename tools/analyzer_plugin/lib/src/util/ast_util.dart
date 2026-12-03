@@ -16,8 +16,10 @@ import 'util.dart';
 /// Returns the AST node of the variable declaration associated with the [element] within [root],
 /// or null if the [element] doesn't correspond to a variable declaration, or if it can't be found in [root].
 VariableDeclaration? lookUpVariable(Element element, AstNode root) {
-  final node = NodeLocator2(element.nameOffset).searchWithin(root);
-  if (node is VariableDeclaration && node.declaredElement == element) {
+  final nameOffset = element.firstFragment.nameOffset;
+  if (nameOffset == null) return null;
+  final node = NodeLocator2(nameOffset).searchWithin(root);
+  if (node is VariableDeclaration && node.declaredFragment?.element == element) {
     return node;
   }
 
@@ -30,11 +32,13 @@ VariableDeclaration? lookUpVariable(Element element, AstNode root) {
 ///
 /// Returns null if the [element] doesn't correspond to one of these cases, or if it can't be found in [root].
 FunctionExpression? lookUpFunction(Element element, AstNode root) {
-  final node = NodeLocator2(element.nameOffset).searchWithin(root);
-  if (node is FunctionDeclaration && node.declaredElement == element) {
+  final nameOffset = element.firstFragment.nameOffset;
+  if (nameOffset == null) return null;
+  final node = NodeLocator2(nameOffset).searchWithin(root);
+  if (node is FunctionDeclaration && node.declaredFragment?.element == element) {
     return node.functionExpression;
   }
-  if (node is VariableDeclaration && node.declaredElement == element) {
+  if (node is VariableDeclaration && node.declaredFragment?.element == element) {
     return node.initializer?.tryCast<FunctionExpression>();
   }
 
@@ -47,9 +51,11 @@ FunctionExpression? lookUpFunction(Element element, AstNode root) {
 /// Returns null if the [element] doesn't correspond to a `Declaration`, or if it can't be found in [root].
 Declaration? lookUpDeclaration(Element element, AstNode root) {
   // if (element is ExecutableElement) return null;
-  final node = NodeLocator2(element.nameOffset).searchWithin(root);
+  final nameOffset = element.firstFragment.nameOffset;
+  if (nameOffset == null) return null;
+  final node = NodeLocator2(nameOffset).searchWithin(root);
   final declaration = node?.thisOrAncestorOfType<Declaration>();
-  if (declaration?.declaredElement == element) {
+  if (declaration?.declaredFragment?.element == element) {
     return declaration;
   }
 
@@ -60,9 +66,11 @@ Declaration? lookUpDeclaration(Element element, AstNode root) {
 ///
 /// Returns null if the [element] doesn't correspond to a formal parameter, or if it can't be found in [root].
 FormalParameter? lookUpParameter(Element element, AstNode root) {
-  final node = NodeLocator2(element.nameOffset).searchWithin(root);
+  final nameOffset = element.firstFragment.nameOffset;
+  if (nameOffset == null) return null;
+  final node = NodeLocator2(nameOffset).searchWithin(root);
   final declaration = node?.thisOrAncestorOfType<FormalParameter>();
-  if (declaration?.declaredElement == element) {
+  if (declaration?.declaredFragment?.element == element) {
     return declaration;
   }
 
@@ -281,7 +289,7 @@ class _ReferenceVisitor extends RecursiveAstVisitor<void> {
   void visitSimpleIdentifier(SimpleIdentifier node) {
     super.visitSimpleIdentifier(node);
 
-    if (node.staticElement == _targetElement) {
+    if (node.element == _targetElement) {
       references.add(node);
     }
   }

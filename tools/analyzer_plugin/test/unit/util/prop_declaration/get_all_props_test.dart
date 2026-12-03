@@ -35,8 +35,8 @@ void main() {
       });
 
       TypeMatcher<FieldElement> isNonSyntheticFieldDeclaredInMainLibrary() => isA<FieldElement>()
-          .havingIsSynthetic(false)
-          .having((f) => f.source?.uri, 'source.uri', result.libraryElement.source.uri);
+          .havingIsOriginDeclaration(true)
+          .havingSourceUri(result.libraryElement.firstFragment.source.uri);
 
       void verifyAllProps(List<FieldElement> actualAllProps, {required List<String> expectedNames}) {
         expect(actualAllProps.map((e) => e.name).toList(), unorderedEquals(expectedNames));
@@ -130,7 +130,7 @@ void main() {
                 // Also declared in ClassNamePropsMixin
                 contains('className'),
               ]));
-          expect(allProps, everyElement(isA<FieldElement>().havingIsSynthetic(false)));
+          expect(allProps, everyElement(isA<FieldElement>().havingIsOriginDeclaration(true)));
         });
 
         group('props classes that extend from other props classes, including props from supertypes', () {

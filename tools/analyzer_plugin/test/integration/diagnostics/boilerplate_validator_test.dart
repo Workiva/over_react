@@ -213,9 +213,8 @@ class FooProps = UiProps with FooPropsMixin;
     final errors = await getAllErrors(_source, includeOtherCodes: true);
     // While we have the errors, verify the test is set up correctly.
     expect(errors.dartErrors, unorderedEquals(<dynamic>[
-      isA<AnalysisError>().havingCode('undefined_identifier'),
+      isA<AnalysisError>().havingCode('undefined_unqualified_name_read'),
       isA<AnalysisError>().havingCode('extra_positional_arguments_could_be_named'),
-      isA<AnalysisError>().havingCode('const_with_non_constant_argument'),
     ]), reason: 'should have expected Dart SDK errors from incomplete annotation');
 
     // Verify that there are no plugin error notifications.
@@ -229,7 +228,7 @@ abstract class BoilerplateValidatorDiagnosticTest extends DiagnosticTestBase {
 
   static const boilerplateThatRequiresGeneratedPart = /*language=dart*/ r'''
 UiFactory<FooProps> Foo =
-    // ignore: undefined_identifier
+    // ignore: undefined_unqualified_name_read
     castUiFactory(_$Foo);
 
 mixin FooProps on UiProps {}

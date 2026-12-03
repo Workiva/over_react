@@ -95,7 +95,7 @@ class BadKeyDiagnosticTest_NoErrors extends BadKeyDiagnosticTest {
         unorderedEquals(<dynamic>[
           isA<AnalysisError>().havingCode('missing_identifier'),
           isA<AnalysisError>().havingCode('missing_identifier'),
-          isA<AnalysisError>().havingCode('undefined_identifier'),
+          isA<AnalysisError>().havingCode('undefined_unqualified_name_read'),
           isA<AnalysisError>().havingCode('use_of_void_result'),
         ]),
         reason: 'should only have the Dart analysis errors we expect');
