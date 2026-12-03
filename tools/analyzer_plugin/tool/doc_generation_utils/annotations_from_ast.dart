@@ -7,8 +7,8 @@ import 'constant_instantiation.dart';
 
 /// Returns a `DocsMeta` instance constructed by parsing the AST of the provided annotated [element].
 DocsMeta _getDocsMetaFromAnnotation(FieldElement element) {
-  final annotation =
-      element.metadata.singleWhere((a) => a.element!.thisOrAncestorOfType<ClassElement>()!.name == 'DocsMeta');
+  final annotation = element.metadata.annotations
+      .singleWhere((a) => a.element!.thisOrAncestorOfType<ClassElement>()!.name == 'DocsMeta');
   final annotationObj = annotation.computeConstantValue()!;
   final description = annotationObj.getField('description')!.toStringValue()!;
   final details = annotationObj.getField('details')!.toStringValue();
@@ -33,8 +33,8 @@ DocumentedDiagnosticContributorMeta getDiagnosticDocsMetaFromNode(FieldElement e
     details: metaFromAnnotation.details,
     since: metaFromAnnotation.since,
     maturity: metaFromAnnotation.maturity,
-    severity: getMatchingConst(severity, AnalysisErrorSeverity.VALUES),
-    type: getMatchingConst(type, AnalysisErrorType.VALUES),
+    severity: getMatchingConst(severity, AnalysisErrorSeverity.values),
+    type: getMatchingConst(type, AnalysisErrorType.values),
   );
 }
 

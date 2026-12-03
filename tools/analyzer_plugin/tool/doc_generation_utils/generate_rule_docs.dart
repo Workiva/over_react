@@ -64,7 +64,7 @@ class RulesIndexer extends ContributorIndexer {
       rules.where((r) => r.severity == AnalysisErrorSeverity.INFO).map((r) => '${toDescription(r)}').join('\n\n');
 
   String get enumerateSeverities =>
-      AnalysisErrorSeverity.VALUES.map((severity) => '<li><strong>${severity.name}</strong></li>').join('\n');
+      AnalysisErrorSeverity.values.map((severity) => '<li><strong>${severity.name}</strong></li>').join('\n');
 
   @override
   String generateContributorsIndexBodySection() => '''

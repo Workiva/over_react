@@ -33,8 +33,8 @@ void main(List<String> args) {
   // Same implementation as package:analysis_server/src/plugin/plugin_manager.dart
   final originalPluginFolder = resourceProvider.getFolder(packageRoot);
   final pluginCopyFolder = pluginManagerStateFolder
-      .getChildAssumingFolder(_uniqueDirectoryName(originalPluginFolder.path))
-      .getChildAssumingFolder(originalPluginFolder.shortName);
+      .getFolder(_uniqueDirectoryName(originalPluginFolder.path))
+      .getFolder(originalPluginFolder.shortName);
 
   logger.info('Creating link to current plugin folder...');
   if (pluginCopyFolder.exists) {
