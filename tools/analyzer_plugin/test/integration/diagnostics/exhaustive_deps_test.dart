@@ -291,7 +291,7 @@ class ObjectWithWritableField {
 
                     // The source is indented differently, so we'll format before comparing instead to get better
                     // failure messages if they don't match (equalsIgnoringWhitespace has pretty hard to read messages).
-                    final formatter = DartFormatter();
+                    final formatter = DartFormatter(languageVersion: DartFormatter.latestLanguageVersion);
                     String tryFormat(String source, String sourceName) {
                       try {
                         return formatter.format(source);

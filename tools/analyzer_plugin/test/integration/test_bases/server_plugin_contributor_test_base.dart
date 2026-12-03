@@ -1,7 +1,8 @@
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/file_system/overlay_file_system.dart';
-// ignore: implementation_imports
-import 'package:analyzer/src/generated/source.dart' show Source, SourceRange;
+import 'package:analyzer/source/file_source.dart';
+import 'package:analyzer/source/source.dart';
+import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
@@ -12,7 +13,7 @@ import '../stubs.dart';
 import 'analysis_driver_test_base.dart';
 import 'assist_test_base.dart';
 
-export 'package:analyzer/src/generated/source.dart' show Source;
+export 'package:analyzer/source/source.dart' show Source;
 
 /// Representation of a selected range on a [Source] file.
 ///
@@ -87,8 +88,7 @@ abstract class ServerPluginContributorTestBase extends AnalysisDriverTestBase {
       [for (final fileEdit in applicableFileEdits) ...fileEdit.edits],
     );
     modifyFile(path, updated);
-    final file = resourceProvider.getFile(path);
-    return file.createSource();
+    return FileSource(resourceProvider.getFile(path));
   }
 
   /// Returns a selection (offset & length) within the contents of [source] by

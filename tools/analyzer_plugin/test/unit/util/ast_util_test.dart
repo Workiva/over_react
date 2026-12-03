@@ -71,7 +71,7 @@ void main() {
     group('lookup functions', () {
       Iterable<Expression> getAllPrintedExpressions(AstNode root) => allDescendantsOfType<InvocationExpression>(root)
           .where((e) => e.function.tryCast<Identifier>()?.name == 'print')
-          .map((printCall) => printCall.argumentList.arguments[0]);
+          .map((printCall) => printCall.argumentList.arguments[0].argumentExpression);
 
       group('lookUpVariable', () {
         test('looks up a variable', () async {
@@ -83,8 +83,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect(lookUpVariable(usage.staticElement!, unit)?.name.lexeme, 'foo');
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect(lookUpVariable(usage.element!, unit)?.name.lexeme, 'foo');
         });
 
         group('returns null when', () {
@@ -97,8 +97,8 @@ void main() {
             ''')).unit;
             final usage = getAllPrintedExpressions(unit).single as Identifier;
             expect(usage.name, 'foo', reason: 'test setup check');
-            expect(usage.staticElement, isNotNull, reason: 'test setup check');
-            expect(lookUpVariable(usage.staticElement!, unit), isNull);
+            expect(usage.element, isNotNull, reason: 'test setup check');
+            expect(lookUpVariable(usage.element!, unit), isNull);
           });
 
           test('the element does not exist within a given node', () async {
@@ -110,8 +110,8 @@ void main() {
             ''')).unit;
             final usage = getAllPrintedExpressions(unit).single as Identifier;
             expect(usage.name, 'foo', reason: 'test setup check');
-            expect(usage.staticElement, isNotNull, reason: 'test setup check');
-            expect(lookUpVariable(usage.staticElement!, usage), isNull);
+            expect(usage.element, isNotNull, reason: 'test setup check');
+            expect(lookUpVariable(usage.element!, usage), isNull);
           });
         });
       });
@@ -126,8 +126,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect(lookUpFunction(usage.staticElement!, unit)?.body.toSource(), contains('I am the body'));
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect(lookUpFunction(usage.element!, unit)?.body.toSource(), contains('I am the body'));
         });
 
         test('looks up a variable initialize to a function', () async {
@@ -139,8 +139,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect(lookUpFunction(usage.staticElement!, unit)?.body.toSource(), contains('I am the body'));
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect(lookUpFunction(usage.element!, unit)?.body.toSource(), contains('I am the body'));
         });
 
         group('returns null when', () {
@@ -153,8 +153,8 @@ void main() {
             ''')).unit;
             final usage = getAllPrintedExpressions(unit).single as Identifier;
             expect(usage.name, 'foo', reason: 'test setup check');
-            expect(usage.staticElement, isNotNull, reason: 'test setup check');
-            expect(lookUpFunction(usage.staticElement!, unit), isNull);
+            expect(usage.element, isNotNull, reason: 'test setup check');
+            expect(lookUpFunction(usage.element!, unit), isNull);
           });
 
           test('the element does not exist within a given node', () async {
@@ -166,8 +166,8 @@ void main() {
             ''')).unit;
             final usage = getAllPrintedExpressions(unit).single as Identifier;
             expect(usage.name, 'foo', reason: 'test setup check');
-            expect(usage.staticElement, isNotNull, reason: 'test setup check');
-            expect(lookUpFunction(usage.staticElement!, usage), isNull);
+            expect(usage.element, isNotNull, reason: 'test setup check');
+            expect(lookUpFunction(usage.element!, usage), isNull);
           });
         });
       });
@@ -182,8 +182,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect((lookUpDeclaration(usage.staticElement!, unit)! as FunctionDeclaration).name.lexeme, 'foo');
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect((lookUpDeclaration(usage.element!, unit)! as FunctionDeclaration).name.lexeme, 'foo');
         });
 
         test('looks up a variable', () async {
@@ -195,8 +195,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect((lookUpDeclaration(usage.staticElement!, unit)! as VariableDeclaration).name.lexeme, 'foo');
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect((lookUpDeclaration(usage.element!, unit)! as VariableDeclaration).name.lexeme, 'foo');
         });
 
         test('looks up a class', () async {
@@ -209,8 +209,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'Foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect((lookUpDeclaration(usage.staticElement!, unit)! as ClassDeclaration).name.lexeme, 'Foo');
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect((lookUpDeclaration(usage.element!, unit)! as ClassDeclaration).namePart.typeName.lexeme, 'Foo');
         });
 
         group('returns null when', () {
@@ -219,8 +219,9 @@ void main() {
               import 'dart:html';
             ''')).unit;
             final usage = allDescendantsOfType<ImportDirective>(unit).single;
-            expect(usage.element, isNotNull, reason: 'test setup check');
-            expect(lookUpFunction(usage.element!, unit), isNull);
+            final importedLibrary = usage.libraryImport?.importedLibrary;
+            expect(importedLibrary, isNotNull, reason: 'test setup check');
+            expect(lookUpFunction(importedLibrary!, unit), isNull);
           });
 
           test('the element does not exist within a given node', () async {
@@ -232,8 +233,8 @@ void main() {
             ''')).unit;
             final usage = getAllPrintedExpressions(unit).single as Identifier;
             expect(usage.name, 'foo', reason: 'test setup check');
-            expect(usage.staticElement, isNotNull, reason: 'test setup check');
-            expect(lookUpFunction(usage.staticElement!, usage), isNull);
+            expect(usage.element, isNotNull, reason: 'test setup check');
+            expect(lookUpFunction(usage.element!, usage), isNull);
           });
         });
       });
@@ -247,8 +248,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect(lookUpParameter(usage.staticElement!, unit)?.name?.lexeme, 'foo');
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect(lookUpParameter(usage.element!, unit)?.name?.lexeme, 'foo');
         });
 
         test('looks up a named parameter', () async {
@@ -259,8 +260,8 @@ void main() {
           ''')).unit;
           final usage = getAllPrintedExpressions(unit).single as Identifier;
           expect(usage.name, 'foo', reason: 'test setup check');
-          expect(usage.staticElement, isNotNull, reason: 'test setup check');
-          expect(lookUpParameter(usage.staticElement!, unit)?.name?.lexeme, 'foo');
+          expect(usage.element, isNotNull, reason: 'test setup check');
+          expect(lookUpParameter(usage.element!, unit)?.name?.lexeme, 'foo');
         });
 
         group('returns null when', () {
@@ -273,8 +274,8 @@ void main() {
             ''')).unit;
             final usage = getAllPrintedExpressions(unit).single as Identifier;
             expect(usage.name, 'foo', reason: 'test setup check');
-            expect(usage.staticElement, isNotNull, reason: 'test setup check');
-            expect(lookUpParameter(usage.staticElement!, unit), isNull);
+            expect(usage.element, isNotNull, reason: 'test setup check');
+            expect(lookUpParameter(usage.element!, unit), isNull);
           });
 
           test('the element does not exist within a given node', () async {
@@ -285,8 +286,8 @@ void main() {
             ''')).unit;
             final usage = getAllPrintedExpressions(unit).single as Identifier;
             expect(usage.name, 'foo', reason: 'test setup check');
-            expect(usage.staticElement, isNotNull, reason: 'test setup check');
-            expect(lookUpParameter(usage.staticElement!, usage), isNull);
+            expect(usage.element, isNotNull, reason: 'test setup check');
+            expect(lookUpParameter(usage.element!, usage), isNull);
           });
         });
       });
