@@ -16,7 +16,7 @@ InterfaceElement? _getEnclosingInterface(AstNode node) {
     if (ancestor is ClassDeclaration) return ancestor.declaredFragment?.element as InterfaceElement?;
     if (ancestor is MixinDeclaration) return ancestor.declaredFragment?.element as InterfaceElement?;
     if (ancestor is ExtensionDeclaration) {
-      return (ancestor.declaredFragment?.element as ExtensionElement?)?.extendedType.typeOrBound.tryCast<InterfaceType>()?.element;
+      return ancestor.declaredFragment?.element.extendedType.typeOrBound.tryCast<InterfaceType>()?.element;
     }
   }
   return null;

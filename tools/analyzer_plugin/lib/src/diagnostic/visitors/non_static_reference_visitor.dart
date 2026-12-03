@@ -69,7 +69,7 @@ bool referencesImplicitThis(SimpleIdentifier identifier) {
     return false;
   }
   // not a class member
-  final Element? enclosingElement = element.enclosingElement;
+  final enclosingElement = element.enclosingElement;
   if (enclosingElement is! InterfaceElement) {
     return false;
   }
