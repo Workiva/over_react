@@ -1,5 +1,10 @@
 # OverReact Changelog
 
+## Unreleased
+- Update Dart SDK constraint to `^3.13.0`
+- Analyzer plugin: upgrade to `analyzer: ^14.7.0` (latest), supporting projects with newer Dart language versions
+    - Note: since legacy analyzer plugins have an isolated dependency tree, this can be used in any project regardless of its resolved `analyzer` version. 
+
 ## 5.9.0
 - [#1022] Improve dart2js compile times and output size for apps with many components
   - Generated props and state implementations for mixin-based boilerplate now extend the new `GeneratedUiProps`/`GeneratedUiState` base classes, which own the backing map, instead of each declaring its own `props`/`state` field. In a large app, this cut dart2js global type inference from ~985s to ~280s and reduced output size by 55KB.
