@@ -36,6 +36,7 @@ import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
 import 'package:over_react_analyzer_plugin/src/indent_util.dart';
 import 'package:over_react_analyzer_plugin/src/over_react_builder_parsing.dart' show TypeNameHelper;
 import 'package:over_react_analyzer_plugin/src/util/ast_util.dart';
+import 'package:over_react_analyzer_plugin/src/util/element_util.dart';
 import 'package:over_react_analyzer_plugin/src/util/function_components.dart';
 import 'package:over_react_analyzer_plugin/src/util/pretty_print.dart';
 import 'package:over_react_analyzer_plugin/src/util/range.dart';
@@ -433,7 +434,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         // TODO(greg) is this function even valid when this is null?
         componentOrCustomHookFunctionElement != null &&
         // Use thisOrAncestorOfType on the parent since `element` may itself be an ExecutableElement (e.g., local functions).
-        element.enclosingElement?.thisOrAncestorOfType<ExecutableElement>() == componentOrCustomHookFunctionElement;
+        element.enclosingElementOrFromFragment?.thisOrAncestorOfType<ExecutableElement>() == componentOrCustomHookFunctionElement;
 
     bool isProps(Element e) {
       return e.name == 'props' &&
@@ -934,7 +935,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
             maybeID = (maybeID as PrefixedIdentifier).prefix;
           }
         }
-        final enclosingElement = maybeID.tryCast<Identifier>()?.element?.enclosingElement;
+        final enclosingElement = maybeID.tryCast<Identifier>()?.element?.enclosingElementOrFromFragment;
         final isDeclaredInComponent =
             enclosingElement != null && enclosingElement == componentOrCustomHookFunctionElement;
 
@@ -942,7 +943,7 @@ class ExhaustiveDeps extends DiagnosticContributor {
         declaredDependencies.add(_DeclaredDependency(
           declaredDependency,
           declaredDependencyNode,
-          debugEnclosingElement: maybeID.tryCast<Identifier>()?.element?.enclosingElement,
+          debugEnclosingElement: maybeID.tryCast<Identifier>()?.element?.enclosingElementOrFromFragment,
         ));
 
         if (!isDeclaredInComponent) {

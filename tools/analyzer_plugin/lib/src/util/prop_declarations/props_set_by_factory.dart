@@ -48,11 +48,12 @@ Set<String>? getPropsSetByFactory(Element factoryElement) {
   final factoryNameLength = factoryElement.name?.length ?? 0;
   if (factoryNameLength == 0) return null;
 
-  final factoryFileSource = factoryElement.library?.firstFragment.source;
-  if (factoryFileSource == null) return null;
+  final factoryLibrary = factoryElement.library;
+  if (factoryLibrary == null) return null;
 
-  final session = factoryElement.session;
-  if (session == null) return null;
+  final factoryFileSource = factoryLibrary.firstFragment.source;
+  // Use the library's session, since some elements (e.g., local functions) don't have one of their own.
+  final session = factoryLibrary.session;
 
   // We don't need resolved AST, so get unresolved AST with getParsedUnit since it's synchronous.
   // Unfortunately it looks like there's no caching in the current implementation, so this will parse the file from
