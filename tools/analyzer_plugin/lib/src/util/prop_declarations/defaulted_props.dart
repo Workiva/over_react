@@ -47,14 +47,15 @@ import 'package:over_react_analyzer_plugin/src/over_react_builder_parsing.dart' 
 /// - `SomePropsMixin`: `null`
 Set<String>? getDefaultedPropsForComponentWithPropsClass(InterfaceElement propsClassElement) {
   // We'll use this offset to find the AST node that declares this element.
-  final propsClassNameOffset = propsClassElement.firstFragment.nameOffset;
+  final propsClassFragment = propsClassElement.firstFragment;
+  final propsClassNameOffset = propsClassFragment.nameOffset;
   if (propsClassNameOffset == null || propsClassNameOffset == -1) return null;
 
   //
   // Get the AST for the file that declares propsClassElement.
   //
 
-  final propsClassFileSource = propsClassElement.library.firstFragment.source;
+  final propsClassFileSource = propsClassFragment.libraryFragment.source;
 
   // tl;dr: Don't try to handle v3_legacyDart2Only boilerplate
   //
@@ -66,7 +67,8 @@ Set<String>? getDefaultedPropsForComponentWithPropsClass(InterfaceElement propsC
 
   // Before we parse the AST, try to short-circuit if possible if there's definitely no default props in the file.
   // This optimizes for files with only function components.
-  final libraryMightContainClassComponentWithDefaults = propsClassElement.enclosingElement.classes
+  final libraryMightContainClassComponentWithDefaults = propsClassFragment.libraryFragment.classes
+      .map((classFragment) => classFragment.element)
       // We could use `clazz.isClassComponent` here, but that may be slower than not filtering classes due to
       // `ClassElement.allSupertypes` being computed.
       .any((clazz) =>

@@ -44,7 +44,7 @@ List<FieldElement> getAllProps(InterfaceElement propsElement) {
     if (uiPropsAndSupertypeElements?.contains(interface) ?? false) continue;
 
     // Filter out generated accessors mixins for legacy concrete props classes.
-    late final isFromGeneratedFile = interface.library.firstFragment.source.uri.path.endsWith('.over_react.g.dart');
+    late final isFromGeneratedFile = interface.firstFragment.libraryFragment.source.uri.path.endsWith('.over_react.g.dart');
     if ((interface.name ?? '').endsWith('AccessorsMixin') && isFromGeneratedFile) {
       continue;
     }
