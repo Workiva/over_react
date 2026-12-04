@@ -5,8 +5,6 @@ part of 'type_parameters.dart';
 
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
-//
-// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 @Deprecated('This API is for use only within generated code.'

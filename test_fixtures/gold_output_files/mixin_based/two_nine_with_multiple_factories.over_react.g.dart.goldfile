@@ -5,8 +5,6 @@ part of 'two_nine_with_multiple_factories.dart';
 
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
-//
-// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 // React component factory implementation.

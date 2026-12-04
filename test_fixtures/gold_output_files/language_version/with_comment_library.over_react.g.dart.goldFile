@@ -1,0 +1,139 @@
+// @dart=2.19
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+// ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
+part of 'with_comment_library.dart';
+
+// **************************************************************************
+// OverReactBuilder (package:over_react/src/builder.dart)
+// **************************************************************************
+
+// React component factory implementation.
+//
+// Registers component implementation and links type meta to builder factory.
+@Deprecated('This API is for use only within generated code.'
+    ' Do not reference it in your code, as it may change at any time.')
+final $WithCommentPartOfLibComponentFactory = registerComponent2(
+  () => _$WithCommentPartOfLibComponent(),
+  builderFactory: _$WithCommentPartOfLib,
+  componentClass: WithCommentPartOfLibComponent,
+  isWrapper: false,
+  parentType: null,
+);
+
+_$$WithCommentPartOfLibProps _$WithCommentPartOfLib([Map? backingProps]) => _$$WithCommentPartOfLibProps(backingProps);
+// Concrete props implementation.
+//
+// Implements constructor and backing map, and links up to generated component factory.
+@Deprecated('This API is for use only within generated code.'
+    ' Do not reference it in your code, as it may change at any time.')
+class _$$WithCommentPartOfLibProps extends GeneratedUiProps with
+ WithCommentPartOfLibProps,
+ // If this generated mixin is undefined, it's likely because WithCommentPartOfLibProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of WithCommentPartOfLibProps, and check that $WithCommentPartOfLibProps is exported/imported properly.
+ $WithCommentPartOfLibProps {
+  _$$WithCommentPartOfLibProps([Map? backingMap]) : super(backingMap);
+
+  /// Let `UiProps` internals know that this class has been generated.
+  @override
+  bool get $isClassGenerated => true;
+
+  /// The `ReactComponentFactory` associated with the component built by this class.
+  @override
+  ReactComponentFactoryProxy get componentFactory => super.componentFactory ?? $WithCommentPartOfLibComponentFactory;
+
+  /// The default namespace for the prop getters/setters generated for this class.
+  @override
+  String get propKeyNamespace => '';
+
+  @override
+  PropsMetaCollection get staticMeta => const PropsMetaCollection({
+    // If this generated mixin is undefined, it's likely because WithCommentPartOfLibProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of WithCommentPartOfLibProps, and check that $WithCommentPartOfLibProps is exported/imported properly.
+    WithCommentPartOfLibProps: $WithCommentPartOfLibProps.meta,
+  });
+
+  @override
+  String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$WithCommentPartOfLibProps(accessMap, (map) => _$$WithCommentPartOfLibProps(map));
+}
+/// An alias for [getPropKey] so it can be referenced within the props class impl
+/// without being shadowed by the `getPropKey` instance extension member.
+const _$getPropKey$_$$WithCommentPartOfLibProps = getPropKey;
+// Concrete component implementation mixin.
+//
+// Implements typed props/state factories, defaults `consumedPropKeys` to the keys
+// generated for the associated props class.
+@Deprecated('This API is for use only within generated code.'
+    ' Do not reference it in your code, as it may change at any time.')
+class _$WithCommentPartOfLibComponent extends WithCommentPartOfLibComponent {
+  late _$$WithCommentPartOfLibProps _cachedTypedProps;
+
+  @override
+  _$$WithCommentPartOfLibProps get props => _cachedTypedProps;
+
+  @override
+  set props(Map value) {
+    assert(
+        getBackingMap(value) is JsBackedMap, 
+        'Component2.props should never be set directly in '
+        'production. If this is required for testing, the '
+        'component should be rendered within the test. If '
+        'that does not have the necessary result, the last '
+        'resort is to use typedPropsFactoryJs.');
+    super.props = value;
+    _cachedTypedProps = typedPropsFactoryJs(getBackingMap(value) as JsBackedMap);
+  }
+
+  @override
+  _$$WithCommentPartOfLibProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$WithCommentPartOfLibProps(backingMap);
+
+  @override
+  _$$WithCommentPartOfLibProps typedPropsFactory(Map? backingMap) => _$$WithCommentPartOfLibProps(backingMap);
+
+  /// Let `UiComponent` internals know that this class has been generated.
+  @override
+  bool get $isClassGenerated => true;
+
+  @override
+  String get displayName => 'WithCommentPartOfLib';
+
+  /// The default consumed props, comprising all props mixins used by WithCommentPartOfLibProps.
+  /// Used in `*ConsumedProps` methods if [consumedProps] is not overridden.
+  @override
+  get $defaultConsumedProps => propsMeta.all;
+
+  @override
+  PropsMetaCollection get propsMeta => const PropsMetaCollection({
+    // If this generated mixin is undefined, it's likely because WithCommentPartOfLibProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of WithCommentPartOfLibProps, and check that $WithCommentPartOfLibProps is exported/imported properly.
+    WithCommentPartOfLibProps: $WithCommentPartOfLibProps.meta,
+  });
+}
+@Deprecated('This API is for use only within generated code.'
+    ' Do not reference it in your code, as it may change at any time.'
+    ' EXCEPTION: this may be used in legacy boilerplate until'
+    ' it is transitioned to the new mixin-based boilerplate.')
+mixin $WithCommentPartOfLibProps on WithCommentPartOfLibProps {
+  static const PropsMeta meta = _$metaForWithCommentPartOfLibProps;
+  @override
+  String? get foo => (props[_$key__foo__WithCommentPartOfLibProps] ?? null) as String?;
+  @override
+  set foo(String? value) => props[_$key__foo__WithCommentPartOfLibProps] = value;
+  /* GENERATED CONSTANTS */
+  static const PropDescriptor _$prop__foo__WithCommentPartOfLibProps = PropDescriptor(_$key__foo__WithCommentPartOfLibProps);
+  static const String _$key__foo__WithCommentPartOfLibProps = 'WithCommentPartOfLibProps.foo';
+
+  static const List<PropDescriptor> $props = [_$prop__foo__WithCommentPartOfLibProps];
+  static const List<String> $propKeys = [_$key__foo__WithCommentPartOfLibProps];
+
+  @override
+  @UiProps.$mustCallSuper
+  void validateRequiredProps() {
+    super.validateRequiredProps();
+    
+  }
+}
+
+@Deprecated('This API is for use only within generated code.'
+    ' Do not reference it in your code, as it may change at any time.')
+const PropsMeta _$metaForWithCommentPartOfLibProps = PropsMeta(
+  fields: $WithCommentPartOfLibProps.$props,
+  keys: $WithCommentPartOfLibProps.$propKeys,
+);
