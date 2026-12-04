@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'two_nine_with_multiple_factories.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 // React component factory implementation.
@@ -23,22 +22,18 @@ final $CounterComponentFactory = registerComponent2(
   parentType: null,
 );
 
-_$$CounterProps _$_Counter([Map backingProps]) => _$$CounterProps(backingProps);
+_$$CounterProps _$_Counter([Map? backingProps]) => _$$CounterProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
 @Deprecated('This API is for use only within generated code.'
     ' Do not reference it in your code, as it may change at any time.')
-class _$$CounterProps extends UiProps with CounterPropsMixin,
+class _$$CounterProps extends GeneratedUiProps with CounterPropsMixin,
  // If this generated mixin is undefined, it's likely because CounterPropsMixin is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of CounterPropsMixin, and check that $CounterPropsMixin is exported/imported properly.
 $CounterPropsMixin,ConnectPropsMixin,
  // If this generated mixin is undefined, it's likely because ConnectPropsMixin is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of ConnectPropsMixin, and check that $ConnectPropsMixin is exported/imported properly.
 $ConnectPropsMixin implements CounterProps {
-  _$$CounterProps([Map backingMap]) : this.props = backingMap ?? JsBackedMap();
-
-  /// The backing props map proxied by this class.
-  @override
-  final Map props;
+  _$$CounterProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -62,12 +57,6 @@ $ConnectPropsMixin implements CounterProps {
 
   @override
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$CounterProps(accessMap, (map) => _$$CounterProps(map));
-
-  @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
 /// without being shadowed by the `getPropKey` instance extension member.
@@ -79,7 +68,7 @@ const _$getPropKey$_$$CounterProps = getPropKey;
 @Deprecated('This API is for use only within generated code.'
     ' Do not reference it in your code, as it may change at any time.')
 class _$CounterComponent extends CounterComponent {
-  _$$CounterProps _cachedTypedProps;
+  late _$$CounterProps _cachedTypedProps;
 
   @override
   _$$CounterProps get props => _cachedTypedProps;
@@ -98,10 +87,10 @@ class _$CounterComponent extends CounterComponent {
   }
 
   @override
-  _$$CounterProps typedPropsFactoryJs(JsBackedMap backingMap) => _$$CounterProps(backingMap);
+  _$$CounterProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$CounterProps(backingMap);
 
   @override
-  _$$CounterProps typedPropsFactory(Map backingMap) => _$$CounterProps(backingMap);
+  _$$CounterProps typedPropsFactory(Map? backingMap) => _$$CounterProps(backingMap);
 
   /// Let `UiComponent` internals know that this class has been generated.
   @override

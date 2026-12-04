@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'state_mixin.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 mixin $ExampleStateMixinClass implements ExampleStateMixinClass {
@@ -17,10 +16,10 @@ mixin $ExampleStateMixinClass implements ExampleStateMixinClass {
   static const StateMeta meta = _$metaForExampleStateMixinClass;
   /// <!-- Generated from [ExampleStateMixinClass.stateMixin1] -->
   @override
-  String get stateMixin1 => (state[_$key__stateMixin1__ExampleStateMixinClass] ?? null) as String;
+  String? get stateMixin1 => (state[_$key__stateMixin1__ExampleStateMixinClass] ?? null) as String?;
   /// <!-- Generated from [ExampleStateMixinClass.stateMixin1] -->
   @override
-  set stateMixin1(String value) => state[_$key__stateMixin1__ExampleStateMixinClass] = value;
+  set stateMixin1(String? value) => state[_$key__stateMixin1__ExampleStateMixinClass] = value;
   /* GENERATED CONSTANTS */
   static const StateDescriptor _$prop__stateMixin1__ExampleStateMixinClass = StateDescriptor(_$key__stateMixin1__ExampleStateMixinClass);
   static const String _$key__stateMixin1__ExampleStateMixinClass = 'ExampleStateMixinClass.stateMixin1';

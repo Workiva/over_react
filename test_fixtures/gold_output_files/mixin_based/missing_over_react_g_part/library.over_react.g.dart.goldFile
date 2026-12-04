@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'library.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 // React component factory implementation.
@@ -23,21 +22,17 @@ final $BasicPartOfLibComponentFactory = registerComponent2(
   parentType: null,
 );
 
-_$$BasicPartOfLibProps _$BasicPartOfLib([Map backingProps]) => _$$BasicPartOfLibProps(backingProps);
+_$$BasicPartOfLibProps _$BasicPartOfLib([Map? backingProps]) => _$$BasicPartOfLibProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
 @Deprecated('This API is for use only within generated code.'
     ' Do not reference it in your code, as it may change at any time.')
-class _$$BasicPartOfLibProps extends UiProps with
+class _$$BasicPartOfLibProps extends GeneratedUiProps with
  BasicPartOfLibProps,
  // If this generated mixin is undefined, it's likely because BasicPartOfLibProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of BasicPartOfLibProps, and check that $BasicPartOfLibProps is exported/imported properly.
  $BasicPartOfLibProps {
-  _$$BasicPartOfLibProps([Map backingMap]) : this.props = backingMap ?? JsBackedMap();
-
-  /// The backing props map proxied by this class.
-  @override
-  final Map props;
+  _$$BasicPartOfLibProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -59,12 +54,6 @@ class _$$BasicPartOfLibProps extends UiProps with
 
   @override
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$BasicPartOfLibProps(accessMap, (map) => _$$BasicPartOfLibProps(map));
-
-  @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
 /// without being shadowed by the `getPropKey` instance extension member.
@@ -76,7 +65,7 @@ const _$getPropKey$_$$BasicPartOfLibProps = getPropKey;
 @Deprecated('This API is for use only within generated code.'
     ' Do not reference it in your code, as it may change at any time.')
 class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
-  _$$BasicPartOfLibProps _cachedTypedProps;
+  late _$$BasicPartOfLibProps _cachedTypedProps;
 
   @override
   _$$BasicPartOfLibProps get props => _cachedTypedProps;
@@ -95,10 +84,10 @@ class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
   }
 
   @override
-  _$$BasicPartOfLibProps typedPropsFactoryJs(JsBackedMap backingMap) => _$$BasicPartOfLibProps(backingMap);
+  _$$BasicPartOfLibProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$BasicPartOfLibProps(backingMap);
 
   @override
-  _$$BasicPartOfLibProps typedPropsFactory(Map backingMap) => _$$BasicPartOfLibProps(backingMap);
+  _$$BasicPartOfLibProps typedPropsFactory(Map? backingMap) => _$$BasicPartOfLibProps(backingMap);
 
   /// Let `UiComponent` internals know that this class has been generated.
   @override
@@ -125,9 +114,9 @@ class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
 mixin $BasicPartOfLibProps on BasicPartOfLibProps {
   static const PropsMeta meta = _$metaForBasicPartOfLibProps;
   @override
-  String get basicProp => (props[_$key__basicProp__BasicPartOfLibProps] ?? null) as String;
+  String? get basicProp => (props[_$key__basicProp__BasicPartOfLibProps] ?? null) as String?;
   @override
-  set basicProp(String value) => props[_$key__basicProp__BasicPartOfLibProps] = value;
+  set basicProp(String? value) => props[_$key__basicProp__BasicPartOfLibProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__basicProp__BasicPartOfLibProps = PropDescriptor(_$key__basicProp__BasicPartOfLibProps);
   static const String _$key__basicProp__BasicPartOfLibProps = 'BasicPartOfLibProps.basicProp';

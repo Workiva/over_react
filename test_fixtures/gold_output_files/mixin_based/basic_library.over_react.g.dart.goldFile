@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'basic_library.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 // React component factory implementation.
@@ -23,7 +22,7 @@ final $BasicPartOfLibComponentFactory = registerComponent2(
   parentType: null,
 );
 
-_$$BasicPartOfLibProps _$BasicPartOfLib([Map backingProps]) => _$$BasicPartOfLibProps(backingProps);
+_$$BasicPartOfLibProps _$BasicPartOfLib([Map? backingProps]) => _$$BasicPartOfLibProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -34,7 +33,7 @@ class _$$BasicPartOfLibProps extends GeneratedUiProps with ExamplePropsMixin,
 $ExamplePropsMixin,BasicPartOfLibPropsMixin,
  // If this generated mixin is undefined, it's likely because BasicPartOfLibPropsMixin is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of BasicPartOfLibPropsMixin, and check that $BasicPartOfLibPropsMixin is exported/imported properly.
 $BasicPartOfLibPropsMixin implements BasicPartOfLibProps {
-  _$$BasicPartOfLibProps([Map backingMap]) : super(backingMap);
+  _$$BasicPartOfLibProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -60,12 +59,6 @@ $BasicPartOfLibPropsMixin implements BasicPartOfLibProps {
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$BasicPartOfLibProps(accessMap, (map) => _$$BasicPartOfLibProps(map));
 
   @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
-
-  @override
   Set<String> get requiredPropNamesToSkipValidation => const {'id'};
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
@@ -81,7 +74,7 @@ class _$$BasicPartOfLibState extends GeneratedUiState with ExampleStateMixin,
 $ExampleStateMixin,BasicPartOfLibStateMixin,
  // If this generated mixin is undefined, it's likely because BasicPartOfLibStateMixin is not a valid `mixin`-based state mixin, or because it is but the generated mixin was not imported. Check the declaration of BasicPartOfLibStateMixin, and check that $BasicPartOfLibStateMixin is exported/imported properly.
 $BasicPartOfLibStateMixin implements BasicPartOfLibState {
-  _$$BasicPartOfLibState([Map backingMap]) : super(backingMap);
+  _$$BasicPartOfLibState([Map? backingMap]) : super(backingMap);
 
   /// Let `UiState` internals know that this class has been generated.
   @override
@@ -94,7 +87,7 @@ $BasicPartOfLibStateMixin implements BasicPartOfLibState {
 @Deprecated('This API is for use only within generated code.'
     ' Do not reference it in your code, as it may change at any time.')
 class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
-  _$$BasicPartOfLibProps _cachedTypedProps;
+  late _$$BasicPartOfLibProps _cachedTypedProps;
 
   @override
   _$$BasicPartOfLibProps get props => _cachedTypedProps;
@@ -113,12 +106,12 @@ class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
   }
 
   @override
-  _$$BasicPartOfLibProps typedPropsFactoryJs(JsBackedMap backingMap) => _$$BasicPartOfLibProps(backingMap);
+  _$$BasicPartOfLibProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$BasicPartOfLibProps(backingMap);
 
   @override
-  _$$BasicPartOfLibProps typedPropsFactory(Map backingMap) => _$$BasicPartOfLibProps(backingMap);
+  _$$BasicPartOfLibProps typedPropsFactory(Map? backingMap) => _$$BasicPartOfLibProps(backingMap);
 
-  _$$BasicPartOfLibState _cachedTypedState;
+  late _$$BasicPartOfLibState _cachedTypedState;
   @override
   _$$BasicPartOfLibState get state => _cachedTypedState;
 
@@ -132,10 +125,10 @@ class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
   }
 
   @override 
-  _$$BasicPartOfLibState typedStateFactoryJs(JsBackedMap backingMap) => _$$BasicPartOfLibState(backingMap);
+  _$$BasicPartOfLibState typedStateFactoryJs(JsBackedMap? backingMap) => _$$BasicPartOfLibState(backingMap);
 
   @override
-  _$$BasicPartOfLibState typedStateFactory(Map backingMap) => _$$BasicPartOfLibState(backingMap);
+  _$$BasicPartOfLibState typedStateFactory(Map? backingMap) => _$$BasicPartOfLibState(backingMap);
 
   /// Let `UiComponent` internals know that this class has been generated.
   @override
@@ -164,29 +157,29 @@ class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
 mixin $BasicPartOfLibPropsMixin on BasicPartOfLibPropsMixin {
   static const PropsMeta meta = _$metaForBasicPartOfLibPropsMixin;
   @override
-  String get basicProp => (props[_$key__basicProp__BasicPartOfLibPropsMixin] ?? null) as String;
+  String? get basicProp => (props[_$key__basicProp__BasicPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set basicProp(String value) => props[_$key__basicProp__BasicPartOfLibPropsMixin] = value;
+  set basicProp(String? value) => props[_$key__basicProp__BasicPartOfLibPropsMixin] = value;
   @override
-  String get basic1 => (props[_$key__basic1__BasicPartOfLibPropsMixin] ?? null) as String;
+  String? get basic1 => (props[_$key__basic1__BasicPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set basic1(String value) => props[_$key__basic1__BasicPartOfLibPropsMixin] = value;
+  set basic1(String? value) => props[_$key__basic1__BasicPartOfLibPropsMixin] = value;
   @override
-  String get basic2 => (props[_$key__basic2__BasicPartOfLibPropsMixin] ?? null) as String;
+  String? get basic2 => (props[_$key__basic2__BasicPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set basic2(String value) => props[_$key__basic2__BasicPartOfLibPropsMixin] = value;
+  set basic2(String? value) => props[_$key__basic2__BasicPartOfLibPropsMixin] = value;
   @override
-  String get basic3 => (props[_$key__basic3__BasicPartOfLibPropsMixin] ?? null) as String;
+  String? get basic3 => (props[_$key__basic3__BasicPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set basic3(String value) => props[_$key__basic3__BasicPartOfLibPropsMixin] = value;
+  set basic3(String? value) => props[_$key__basic3__BasicPartOfLibPropsMixin] = value;
   @override
-  String get basic4 => (props[_$key__basic4__BasicPartOfLibPropsMixin] ?? null) as String;
+  String? get basic4 => (props[_$key__basic4__BasicPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set basic4(String value) => props[_$key__basic4__BasicPartOfLibPropsMixin] = value;
+  set basic4(String? value) => props[_$key__basic4__BasicPartOfLibPropsMixin] = value;
   @override
-  String get basic5 => (props[_$key__basic5__BasicPartOfLibPropsMixin] ?? null) as String;
+  String? get basic5 => (props[_$key__basic5__BasicPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set basic5(String value) => props[_$key__basic5__BasicPartOfLibPropsMixin] = value;
+  set basic5(String? value) => props[_$key__basic5__BasicPartOfLibPropsMixin] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__basicProp__BasicPartOfLibPropsMixin = PropDescriptor(_$key__basicProp__BasicPartOfLibPropsMixin);
   static const PropDescriptor _$prop__basic1__BasicPartOfLibPropsMixin = PropDescriptor(_$key__basic1__BasicPartOfLibPropsMixin);
@@ -226,9 +219,9 @@ const PropsMeta _$metaForBasicPartOfLibPropsMixin = PropsMeta(
 mixin $BasicPartOfLibStateMixin on BasicPartOfLibStateMixin {
   static const StateMeta meta = _$metaForBasicPartOfLibStateMixin;
   @override
-  String get basicState => (state[_$key__basicState__BasicPartOfLibStateMixin] ?? null) as String;
+  String? get basicState => (state[_$key__basicState__BasicPartOfLibStateMixin] ?? null) as String?;
   @override
-  set basicState(String value) => state[_$key__basicState__BasicPartOfLibStateMixin] = value;
+  set basicState(String? value) => state[_$key__basicState__BasicPartOfLibStateMixin] = value;
   /* GENERATED CONSTANTS */
   static const StateDescriptor _$prop__basicState__BasicPartOfLibStateMixin = StateDescriptor(_$key__basicState__BasicPartOfLibStateMixin);
   static const String _$key__basicState__BasicPartOfLibStateMixin = 'BasicPartOfLibStateMixin.basicState';
@@ -257,7 +250,7 @@ final $SubPartOfLibComponentFactory = registerComponent2(
   parentType: null,
 );
 
-_$$SubPartOfLibProps _$SubPartOfLib([Map backingProps]) => _$$SubPartOfLibProps(backingProps);
+_$$SubPartOfLibProps _$SubPartOfLib([Map? backingProps]) => _$$SubPartOfLibProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -268,7 +261,7 @@ class _$$SubPartOfLibProps extends GeneratedUiProps with SuperPartOfLibPropsMixi
 $SuperPartOfLibPropsMixin,SubPartOfLibPropsMixin,
  // If this generated mixin is undefined, it's likely because SubPartOfLibPropsMixin is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of SubPartOfLibPropsMixin, and check that $SubPartOfLibPropsMixin is exported/imported properly.
 $SubPartOfLibPropsMixin implements SubPartOfLibProps {
-  _$$SubPartOfLibProps([Map backingMap]) : super(backingMap);
+  _$$SubPartOfLibProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -294,12 +287,6 @@ $SubPartOfLibPropsMixin implements SubPartOfLibProps {
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$SubPartOfLibProps(accessMap, (map) => _$$SubPartOfLibProps(map));
 
   @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
-
-  @override
   Set<String> get requiredPropNamesToSkipValidation => const {'id'};
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
@@ -312,7 +299,7 @@ const _$getPropKey$_$$SubPartOfLibProps = getPropKey;
 @Deprecated('This API is for use only within generated code.'
     ' Do not reference it in your code, as it may change at any time.')
 class _$SubPartOfLibComponent extends SubPartOfLibComponent {
-  _$$SubPartOfLibProps _cachedTypedProps;
+  late _$$SubPartOfLibProps _cachedTypedProps;
 
   @override
   _$$SubPartOfLibProps get props => _cachedTypedProps;
@@ -331,10 +318,10 @@ class _$SubPartOfLibComponent extends SubPartOfLibComponent {
   }
 
   @override
-  _$$SubPartOfLibProps typedPropsFactoryJs(JsBackedMap backingMap) => _$$SubPartOfLibProps(backingMap);
+  _$$SubPartOfLibProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$SubPartOfLibProps(backingMap);
 
   @override
-  _$$SubPartOfLibProps typedPropsFactory(Map backingMap) => _$$SubPartOfLibProps(backingMap);
+  _$$SubPartOfLibProps typedPropsFactory(Map? backingMap) => _$$SubPartOfLibProps(backingMap);
 
   /// Let `UiComponent` internals know that this class has been generated.
   @override
@@ -363,9 +350,9 @@ class _$SubPartOfLibComponent extends SubPartOfLibComponent {
 mixin $SuperPartOfLibPropsMixin on SuperPartOfLibPropsMixin {
   static const PropsMeta meta = _$metaForSuperPartOfLibPropsMixin;
   @override
-  String get superProp => (props[_$key__superProp__SuperPartOfLibPropsMixin] ?? null) as String;
+  String? get superProp => (props[_$key__superProp__SuperPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set superProp(String value) => props[_$key__superProp__SuperPartOfLibPropsMixin] = value;
+  set superProp(String? value) => props[_$key__superProp__SuperPartOfLibPropsMixin] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__superProp__SuperPartOfLibPropsMixin = PropDescriptor(_$key__superProp__SuperPartOfLibPropsMixin);
   static const String _$key__superProp__SuperPartOfLibPropsMixin = 'SuperPartOfLibPropsMixin.superProp';
@@ -395,9 +382,9 @@ const PropsMeta _$metaForSuperPartOfLibPropsMixin = PropsMeta(
 mixin $SubPartOfLibPropsMixin on SubPartOfLibPropsMixin {
   static const PropsMeta meta = _$metaForSubPartOfLibPropsMixin;
   @override
-  String get subProp => (props[_$key__subProp__SubPartOfLibPropsMixin] ?? null) as String;
+  String? get subProp => (props[_$key__subProp__SubPartOfLibPropsMixin] ?? null) as String?;
   @override
-  set subProp(String value) => props[_$key__subProp__SubPartOfLibPropsMixin] = value;
+  set subProp(String? value) => props[_$key__subProp__SubPartOfLibPropsMixin] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__subProp__SubPartOfLibPropsMixin = PropDescriptor(_$key__subProp__SubPartOfLibPropsMixin);
   static const String _$key__subProp__SubPartOfLibPropsMixin = 'SubPartOfLibPropsMixin.subProp';
