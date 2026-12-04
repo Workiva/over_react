@@ -21,6 +21,7 @@ import 'names.dart';
 import 'util.dart';
 import 'package:over_react/src/component_declaration/annotations.dart' as annotations;
 
+
 /// Base class for generating concrete factory and props/state class implementations.
 abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
   TypedMapImplGenerator();
@@ -28,21 +29,21 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
   // Provide factory constructors since they make invocations easier to read and tell apart
   // than all of the different subclasses.
 
-  factory TypedMapImplGenerator.legacyProps(LegacyClassComponentDeclaration declaration,
-      {required bool nullSafety}) = _LegacyTypedMapImplGenerator.props;
+  factory TypedMapImplGenerator.legacyProps(LegacyClassComponentDeclaration declaration) =
+      _LegacyTypedMapImplGenerator.props;
 
-  factory TypedMapImplGenerator.legacyState(LegacyClassComponentDeclaration declaration,
-      {required bool nullSafety}) = _LegacyTypedMapImplGenerator.state;
+  factory TypedMapImplGenerator.legacyState(LegacyClassComponentDeclaration declaration) =
+      _LegacyTypedMapImplGenerator.state;
 
-  factory TypedMapImplGenerator.props(ClassComponentDeclaration declaration,
-      {required bool nullSafety}) = _TypedMapImplGenerator.props;
+  factory TypedMapImplGenerator.props(ClassComponentDeclaration declaration) =
+      _TypedMapImplGenerator.props;
 
-  factory TypedMapImplGenerator.state(ClassComponentDeclaration declaration,
-      {required bool nullSafety}) = _TypedMapImplGenerator.state;
+  factory TypedMapImplGenerator.state(ClassComponentDeclaration declaration) =
+      _TypedMapImplGenerator.state;
 
   factory TypedMapImplGenerator.propsMapViewOrFunctionComponent(
-      PropsMapViewOrFunctionComponentDeclaration declaration,
-      {required bool nullSafety}) = _TypedMapImplGenerator.propsMapViewOrFunctionComponent;
+      PropsMapViewOrFunctionComponentDeclaration declaration) =
+      _TypedMapImplGenerator.propsMapViewOrFunctionComponent;
 
   TypedMapNames get names;
 
@@ -51,8 +52,6 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
   List<FactoryNames> get factoryNames;
 
   bool get isProps;
-
-  bool get nullSafety;
 
   Set<String>? get requiredPropNamesToSkipValidation;
 
@@ -97,7 +96,7 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
 
     // _$$FooProps _$Foo([Map? backingProps]) => _$$FooProps(backingProps);
     outputContentsBuffer.writeln(
-        '${names.implName} ${factoryNames.first.implName}([Map${nullSafety ? '?' : ''} backingProps])'
+        '${names.implName} ${factoryNames.first.implName}([Map? backingProps])'
         ' => ${names.implName}(backingProps);');
   }
 
@@ -180,7 +179,7 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
       ..write(_generateImplClassHeader())
       ..writeln(' {')
       // Constructor
-      ..writeln('  ${names.implName}([Map${nullSafety ? '?' : ''} backingMap])' +
+      ..writeln('  ${names.implName}([Map? backingMap])' +
           (_extendsGeneratedBase
               ? ' : super(backingMap);'
               : ' : this.$propsOrState = backingMap ?? JsBackedMap();'));
@@ -232,17 +231,6 @@ abstract class TypedMapImplGenerator extends BoilerplateDeclarationGenerator {
         ..writeln('  @override')
         ..writeln(
             '  String \$getPropKey(void Function(Map m) accessMap) => $topLevelGetPropKeyAliasName(accessMap, (map) => ${names.implName}(map));');
-
-      if (!nullSafety) {
-        buffer
-          ..writeln()
-          ..writeln('  @override')
-          ..writeln('  // ignore: must_call_super')
-          ..writeln('  validateRequiredProps() {')
-          ..writeln(
-              '    // Disable required prop validation, until this component is null safe, by not calling super.')
-          ..writeln('  }');
-      }
     }
     final requiredPropNamesToSkipValidation = this.requiredPropNamesToSkipValidation;
     if (requiredPropNamesToSkipValidation != null && requiredPropNamesToSkipValidation.isNotEmpty) {
@@ -284,12 +272,9 @@ class _LegacyTypedMapImplGenerator extends TypedMapImplGenerator {
   final BoilerplatePropsOrState member;
 
   @override
-  final bool nullSafety;
-
-  @override
   final Set<String>? requiredPropNamesToSkipValidation;
 
-  _LegacyTypedMapImplGenerator.props(this.declaration, {required this.nullSafety})
+  _LegacyTypedMapImplGenerator.props(this.declaration)
       : names = TypedMapNames(declaration.props.name.name),
         factoryNames = [FactoryNames(declaration.factory.name.name)],
         member = declaration.props,
@@ -300,7 +285,7 @@ class _LegacyTypedMapImplGenerator extends TypedMapImplGenerator {
         ),
         isProps = true;
 
-  _LegacyTypedMapImplGenerator.state(this.declaration, {required this.nullSafety})
+  _LegacyTypedMapImplGenerator.state(this.declaration)
       : names = TypedMapNames(declaration.state!.name.name),
         factoryNames = [FactoryNames(declaration.factory.name.name)],
         member = declaration.state!,
@@ -368,10 +353,7 @@ class _TypedMapImplGenerator extends TypedMapImplGenerator {
   @override
   final Set<String>? requiredPropNamesToSkipValidation;
 
-  @override
-  final bool nullSafety;
-
-  _TypedMapImplGenerator.props(ClassComponentDeclaration declaration, {required this.nullSafety})
+  _TypedMapImplGenerator.props(ClassComponentDeclaration declaration)
       : names = TypedMapNames(declaration.props.either.name.name),
         factoryNames = [FactoryNames(declaration.factory.name.name)],
         member = declaration.props.either,
@@ -386,7 +368,7 @@ class _TypedMapImplGenerator extends TypedMapImplGenerator {
         isFunctionComponentDeclaration = false,
         version = declaration.version;
 
-  _TypedMapImplGenerator.state(ClassComponentDeclaration declaration, {required this.nullSafety})
+  _TypedMapImplGenerator.state(ClassComponentDeclaration declaration)
       : names = TypedMapNames(declaration.state!.either.name.name),
         factoryNames = [FactoryNames(declaration.factory.name.name)],
         member = declaration.state!.either,
@@ -398,8 +380,7 @@ class _TypedMapImplGenerator extends TypedMapImplGenerator {
         version = declaration.version;
 
   _TypedMapImplGenerator.propsMapViewOrFunctionComponent(
-      PropsMapViewOrFunctionComponentDeclaration declaration,
-      {required this.nullSafety})
+      PropsMapViewOrFunctionComponentDeclaration declaration)
       : names = TypedMapNames(declaration.props.either.name.name),
         factoryNames =
             declaration.factories.map((factory) => FactoryNames(factory.name.name)).toList(),

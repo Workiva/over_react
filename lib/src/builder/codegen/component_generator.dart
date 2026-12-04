@@ -23,11 +23,11 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
   // Provide factory constructors since they make invocations easier to read and tell apart
   // than all of the different subclasses.
 
-  factory ComponentGenerator(ClassComponentDeclaration declaration, {required bool nullSafety}) =
+  factory ComponentGenerator(ClassComponentDeclaration declaration) =
       _ComponentGenerator;
 
-  factory ComponentGenerator.legacy(LegacyClassComponentDeclaration declaration,
-      {required bool nullSafety}) = _LegacyComponentGenerator;
+  factory ComponentGenerator.legacy(LegacyClassComponentDeclaration declaration) =
+      _LegacyComponentGenerator;
 
   TypedMapNames get propsNames;
   TypedMapNames? get stateNames;
@@ -38,7 +38,6 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
   bool get hasState;
   bool get isComponent2;
   String get defaultConsumedPropsImpl;
-  bool get nullSafety;
 
   @override
   void generate() {
@@ -60,7 +59,7 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
       // implemented for Component2.
       // This implementation here is necessary so that mixin accesses aren't compiled as index$ax
       outputContentsBuffer
-        ..writeln('  ${nullSafety ? 'late ' : ''}${propsNames.implName} _cachedTypedProps;')
+        ..writeln('  late ${propsNames.implName} _cachedTypedProps;')
         ..writeln()
         ..writeln('  @override')
         ..writeln('  ${propsNames.implName} get props => _cachedTypedProps;')
@@ -82,7 +81,7 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
         ..writeln()
         ..writeln('  @override')
         ..writeln(
-            '  ${propsNames.implName} typedPropsFactoryJs(JsBackedMap${nullSafety ? '?' : ''} backingMap)'
+            '  ${propsNames.implName} typedPropsFactoryJs(JsBackedMap? backingMap)'
             ' => ${propsNames.implName}(backingMap);')
         ..writeln();
     }
@@ -90,14 +89,14 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
     outputContentsBuffer
       ..writeln('  @override')
       ..writeln(
-          '  ${propsNames.implName} typedPropsFactory(Map${nullSafety ? '?' : ''} backingMap) => ${propsNames.implName}(backingMap);')
+          '  ${propsNames.implName} typedPropsFactory(Map? backingMap) => ${propsNames.implName}(backingMap);')
       ..writeln();
 
     if (hasState) {
       final stateNames = this.stateNames!;
       if (isComponent2) {
         outputContentsBuffer
-          ..writeln('  ${nullSafety ? 'late ' : ''}${stateNames.implName} _cachedTypedState;')
+          ..writeln('  late ${stateNames.implName} _cachedTypedState;')
           ..writeln('  @override')
           ..writeln('  ${stateNames.implName} get state => _cachedTypedState;')
           ..writeln()
@@ -112,14 +111,14 @@ abstract class ComponentGenerator extends BoilerplateDeclarationGenerator {
           ..writeln()
           ..writeln('  @override ')
           ..writeln(
-              '  ${stateNames.implName} typedStateFactoryJs(JsBackedMap${nullSafety ? '?' : ''} backingMap)'
+              '  ${stateNames.implName} typedStateFactoryJs(JsBackedMap? backingMap)'
               ' => ${stateNames.implName}(backingMap);')
           ..writeln();
       }
       outputContentsBuffer
         ..writeln('  @override')
         ..writeln(
-            '  ${stateNames.implName} typedStateFactory(Map${nullSafety ? '?' : ''} backingMap)'
+            '  ${stateNames.implName} typedStateFactory(Map? backingMap)'
             ' => ${stateNames.implName}(backingMap);')
         ..writeln();
     }
@@ -158,10 +157,7 @@ class _ComponentGenerator extends ComponentGenerator {
   @override
   final FactoryNames factoryNames;
 
-  @override
-  final bool nullSafety;
-
-  _ComponentGenerator(this.declaration, {required this.nullSafety})
+  _ComponentGenerator(this.declaration)
       : this.propsNames = TypedMapNames(declaration.props.either.name.name),
         this.stateNames =
             declaration.state == null ? null : TypedMapNames(declaration.state!.either.name.name),
@@ -210,10 +206,7 @@ class _LegacyComponentGenerator extends ComponentGenerator {
   @override
   final FactoryNames factoryNames;
 
-  @override
-  final bool nullSafety;
-
-  _LegacyComponentGenerator(this.declaration, {required this.nullSafety})
+  _LegacyComponentGenerator(this.declaration)
       : this.propsNames = TypedMapNames(declaration.props.name.name),
         this.stateNames =
             declaration.state == null ? null : TypedMapNames(declaration.state!.name.name),

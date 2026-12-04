@@ -50,15 +50,13 @@ main() {
       final errorCollector = ErrorCollector.log(sourceFile, logger);
 
       declarations = parseAndValidateDeclarations(unit, errorCollector);
-      // FIXME(null-safety) add tests for both cases FED-1720
-      implGenerator = ImplGenerator(logger, sourceFile, nullSafety: false);
+      implGenerator = ImplGenerator(logger, sourceFile);
     }
 
     void setUpAndGenerate(String source) {
       setUpAndParse(source);
 
-      // FIXME(null-safety) add tests for both cases FED-1720
-      implGenerator = ImplGenerator(logger, sourceFile, nullSafety: false);
+      implGenerator = ImplGenerator(logger, sourceFile);
       declarations.forEach(implGenerator!.generate);
     }
 
@@ -332,7 +330,7 @@ main() {
                 setUpAndGenerate(ors.source);
                 final baseName = ors.prefixedBaseName;
                 expect(implGenerator!.outputContentsBuffer.toString(), contains(
-                    '_\$\$${baseName}Props ${ors.factoryInitializer}([Map backingProps]) => _\$\$${baseName}Props(backingProps);\n'));
+                    '_\$\$${baseName}Props ${ors.factoryInitializer}([Map? backingProps]) => _\$\$${baseName}Props(backingProps);\n'));
               });
             }
 
@@ -360,7 +358,7 @@ main() {
 
                 test('with the correct constructor', () {
                   expect(implGenerator!.outputContentsBuffer.toString(), contains(
-                      '  _\$\$${ors.prefixedBaseName}Props([Map backingMap]) : this.props = backingMap ?? JsBackedMap();'));
+                      '  _\$\$${ors.prefixedBaseName}Props([Map? backingMap]) : this.props = backingMap ?? JsBackedMap();'));
                 });
 
                 test('with props backing map impl', () {
@@ -429,7 +427,7 @@ main() {
 
                 test('with the correct constructor', () {
                   expect(implGenerator!.outputContentsBuffer.toString(), contains(
-                      '  _\$\$${ors.prefixedBaseName}State([Map backingMap]) : this.state = backingMap ?? JsBackedMap();'));
+                      '  _\$\$${ors.prefixedBaseName}State([Map? backingMap]) : this.state = backingMap ?? JsBackedMap();'));
                 });
 
                 test('with state backing map impl', () {
