@@ -1,4 +1,3 @@
-//@dart=2.11
 import 'package:over_react/over_react.dart';
 
 part 'type_parameters.over_react.g.dart';
@@ -8,20 +7,20 @@ part 'type_parameters.over_react.g.dart';
 mixin NoneProps on UiProps {}
 
 mixin SingleProps<T> on UiProps {
-  T single;
+  T? single;
 }
 
 mixin SingleThatWontBeSpecifiedProps<T> on UiProps {
-  T singleThatWontBeSpecified;
+  T? singleThatWontBeSpecified;
 }
 
 mixin SingleWithBoundProps<S extends Pattern> on UiProps {
-  S singleWithBound;
+  S? singleWithBound;
 }
 
 mixin DoubleProps<A, B> on UiProps {
-  A doubleA;
-  B doubleB;
+  A? doubleA;
+  B? doubleB;
 }
 
 // Test shorthand syntax

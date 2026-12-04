@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'basic_library.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 // React component factory implementation.
@@ -29,42 +28,42 @@ mixin _$BasicPartOfLibPropsAccessorsMixin implements _$BasicPartOfLibProps {
   ///
   /// <!-- Generated from [_$BasicPartOfLibProps.basicProp] -->
   @override
-  String get basicProp => (props[_$key__basicProp___$BasicPartOfLibProps] ?? null) as String;
+  String? get basicProp => (props[_$key__basicProp___$BasicPartOfLibProps] ?? null) as String?;
   /// Test that doc comment is copied over.
   ///
   /// <!-- Generated from [_$BasicPartOfLibProps.basicProp] -->
   @override
-  set basicProp(String value) => props[_$key__basicProp___$BasicPartOfLibProps] = value;
+  set basicProp(String? value) => props[_$key__basicProp___$BasicPartOfLibProps] = value;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic1] -->
   @override
-  String get basic1 => (props[_$key__basic1___$BasicPartOfLibProps] ?? null) as String;
+  String? get basic1 => (props[_$key__basic1___$BasicPartOfLibProps] ?? null) as String?;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic1] -->
   @override
-  set basic1(String value) => props[_$key__basic1___$BasicPartOfLibProps] = value;
+  set basic1(String? value) => props[_$key__basic1___$BasicPartOfLibProps] = value;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic2] -->
   @override
-  String get basic2 => (props[_$key__basic2___$BasicPartOfLibProps] ?? null) as String;
+  String? get basic2 => (props[_$key__basic2___$BasicPartOfLibProps] ?? null) as String?;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic2] -->
   @override
-  set basic2(String value) => props[_$key__basic2___$BasicPartOfLibProps] = value;
+  set basic2(String? value) => props[_$key__basic2___$BasicPartOfLibProps] = value;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic3] -->
   @override
-  String get basic3 => (props[_$key__basic3___$BasicPartOfLibProps] ?? null) as String;
+  String? get basic3 => (props[_$key__basic3___$BasicPartOfLibProps] ?? null) as String?;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic3] -->
   @override
-  set basic3(String value) => props[_$key__basic3___$BasicPartOfLibProps] = value;
+  set basic3(String? value) => props[_$key__basic3___$BasicPartOfLibProps] = value;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic4] -->
   @override
-  String get basic4 => (props[_$key__basic4___$BasicPartOfLibProps] ?? null) as String;
+  String? get basic4 => (props[_$key__basic4___$BasicPartOfLibProps] ?? null) as String?;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic4] -->
   @override
-  set basic4(String value) => props[_$key__basic4___$BasicPartOfLibProps] = value;
+  set basic4(String? value) => props[_$key__basic4___$BasicPartOfLibProps] = value;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic5] -->
   @override
-  String get basic5 => (props[_$key__basic5___$BasicPartOfLibProps] ?? null) as String;
+  String? get basic5 => (props[_$key__basic5___$BasicPartOfLibProps] ?? null) as String?;
   /// <!-- Generated from [_$BasicPartOfLibProps.basic5] -->
   @override
-  set basic5(String value) => props[_$key__basic5___$BasicPartOfLibProps] = value;
+  set basic5(String? value) => props[_$key__basic5___$BasicPartOfLibProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__basicProp___$BasicPartOfLibProps = PropDescriptor(_$key__basicProp___$BasicPartOfLibProps);
   static const PropDescriptor _$prop__basic1___$BasicPartOfLibProps = PropDescriptor(_$key__basic1___$BasicPartOfLibProps);
@@ -91,12 +90,12 @@ const PropsMeta _$metaForBasicPartOfLibProps = PropsMeta(
 class BasicPartOfLibProps extends _$BasicPartOfLibProps with _$BasicPartOfLibPropsAccessorsMixin {
   static const PropsMeta meta = _$metaForBasicPartOfLibProps;
 }
-_$$BasicPartOfLibProps _$BasicPartOfLib([Map backingProps]) => _$$BasicPartOfLibProps(backingProps);
+_$$BasicPartOfLibProps _$BasicPartOfLib([Map? backingProps]) => _$$BasicPartOfLibProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
 class _$$BasicPartOfLibProps extends _$BasicPartOfLibProps with _$BasicPartOfLibPropsAccessorsMixin implements BasicPartOfLibProps {
-  _$$BasicPartOfLibProps([Map backingMap]) : this.props = backingMap ?? JsBackedMap();
+  _$$BasicPartOfLibProps([Map? backingMap]) : this.props = backingMap ?? JsBackedMap();
 
   /// The backing props map proxied by this class.
   @override
@@ -118,12 +117,6 @@ class _$$BasicPartOfLibProps extends _$BasicPartOfLibProps with _$BasicPartOfLib
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$BasicPartOfLibProps(accessMap, (map) => _$$BasicPartOfLibProps(map));
 
   @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
-
-  @override
   Set<String> get requiredPropNamesToSkipValidation => const {'id'};
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
@@ -135,10 +128,10 @@ mixin _$BasicPartOfLibStateAccessorsMixin implements _$BasicPartOfLibState {
 
   /// <!-- Generated from [_$BasicPartOfLibState.basicState] -->
   @override
-  String get basicState => (state[_$key__basicState___$BasicPartOfLibState] ?? null) as String;
+  String? get basicState => (state[_$key__basicState___$BasicPartOfLibState] ?? null) as String?;
   /// <!-- Generated from [_$BasicPartOfLibState.basicState] -->
   @override
-  set basicState(String value) => state[_$key__basicState___$BasicPartOfLibState] = value;
+  set basicState(String? value) => state[_$key__basicState___$BasicPartOfLibState] = value;
   /* GENERATED CONSTANTS */
   static const StateDescriptor _$prop__basicState___$BasicPartOfLibState = StateDescriptor(_$key__basicState___$BasicPartOfLibState);
   static const String _$key__basicState___$BasicPartOfLibState = 'BasicPartOfLibState.basicState';
@@ -159,7 +152,7 @@ class BasicPartOfLibState extends _$BasicPartOfLibState with _$BasicPartOfLibSta
 //
 // Implements constructor and backing map.
 class _$$BasicPartOfLibState extends _$BasicPartOfLibState with _$BasicPartOfLibStateAccessorsMixin implements BasicPartOfLibState {
-  _$$BasicPartOfLibState([Map backingMap]) : this.state = backingMap ?? JsBackedMap();
+  _$$BasicPartOfLibState([Map? backingMap]) : this.state = backingMap ?? JsBackedMap();
 
   /// The backing state map proxied by this class.
   @override
@@ -174,7 +167,7 @@ class _$$BasicPartOfLibState extends _$BasicPartOfLibState with _$BasicPartOfLib
 // Implements typed props/state factories, defaults `consumedPropKeys` to the keys
 // generated for the associated props class.
 class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
-  _$$BasicPartOfLibProps _cachedTypedProps;
+  late _$$BasicPartOfLibProps _cachedTypedProps;
 
   @override
   _$$BasicPartOfLibProps get props => _cachedTypedProps;
@@ -193,12 +186,12 @@ class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
   }
 
   @override
-  _$$BasicPartOfLibProps typedPropsFactoryJs(JsBackedMap backingMap) => _$$BasicPartOfLibProps(backingMap);
+  _$$BasicPartOfLibProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$BasicPartOfLibProps(backingMap);
 
   @override
-  _$$BasicPartOfLibProps typedPropsFactory(Map backingMap) => _$$BasicPartOfLibProps(backingMap);
+  _$$BasicPartOfLibProps typedPropsFactory(Map? backingMap) => _$$BasicPartOfLibProps(backingMap);
 
-  _$$BasicPartOfLibState _cachedTypedState;
+  late _$$BasicPartOfLibState _cachedTypedState;
   @override
   _$$BasicPartOfLibState get state => _cachedTypedState;
 
@@ -212,10 +205,10 @@ class _$BasicPartOfLibComponent extends BasicPartOfLibComponent {
   }
 
   @override 
-  _$$BasicPartOfLibState typedStateFactoryJs(JsBackedMap backingMap) => _$$BasicPartOfLibState(backingMap);
+  _$$BasicPartOfLibState typedStateFactoryJs(JsBackedMap? backingMap) => _$$BasicPartOfLibState(backingMap);
 
   @override
-  _$$BasicPartOfLibState typedStateFactory(Map backingMap) => _$$BasicPartOfLibState(backingMap);
+  _$$BasicPartOfLibState typedStateFactory(Map? backingMap) => _$$BasicPartOfLibState(backingMap);
 
   /// Let `UiComponent` internals know that this class has been generated.
   @override
@@ -247,10 +240,10 @@ mixin _$SubPartOfLibPropsAccessorsMixin implements _$SubPartOfLibProps {
 
   /// <!-- Generated from [_$SubPartOfLibProps.subProp] -->
   @override
-  String get subProp => (props[_$key__subProp___$SubPartOfLibProps] ?? null) as String;
+  String? get subProp => (props[_$key__subProp___$SubPartOfLibProps] ?? null) as String?;
   /// <!-- Generated from [_$SubPartOfLibProps.subProp] -->
   @override
-  set subProp(String value) => props[_$key__subProp___$SubPartOfLibProps] = value;
+  set subProp(String? value) => props[_$key__subProp___$SubPartOfLibProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__subProp___$SubPartOfLibProps = PropDescriptor(_$key__subProp___$SubPartOfLibProps);
   static const String _$key__subProp___$SubPartOfLibProps = 'SubPartOfLibProps.subProp';
@@ -267,12 +260,12 @@ const PropsMeta _$metaForSubPartOfLibProps = PropsMeta(
 class SubPartOfLibProps extends _$SubPartOfLibProps with _$SubPartOfLibPropsAccessorsMixin {
   static const PropsMeta meta = _$metaForSubPartOfLibProps;
 }
-_$$SubPartOfLibProps _$SubPartOfLib([Map backingProps]) => _$$SubPartOfLibProps(backingProps);
+_$$SubPartOfLibProps _$SubPartOfLib([Map? backingProps]) => _$$SubPartOfLibProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
 class _$$SubPartOfLibProps extends _$SubPartOfLibProps with _$SubPartOfLibPropsAccessorsMixin implements SubPartOfLibProps {
-  _$$SubPartOfLibProps([Map backingMap]) : this.props = backingMap ?? JsBackedMap();
+  _$$SubPartOfLibProps([Map? backingMap]) : this.props = backingMap ?? JsBackedMap();
 
   /// The backing props map proxied by this class.
   @override
@@ -294,12 +287,6 @@ class _$$SubPartOfLibProps extends _$SubPartOfLibProps with _$SubPartOfLibPropsA
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$SubPartOfLibProps(accessMap, (map) => _$$SubPartOfLibProps(map));
 
   @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
-
-  @override
   Set<String> get requiredPropNamesToSkipValidation => const {'id'};
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
@@ -310,7 +297,7 @@ const _$getPropKey$_$$SubPartOfLibProps = getPropKey;
 // Implements typed props/state factories, defaults `consumedPropKeys` to the keys
 // generated for the associated props class.
 class _$SubPartOfLibComponent extends SubPartOfLibComponent {
-  _$$SubPartOfLibProps _cachedTypedProps;
+  late _$$SubPartOfLibProps _cachedTypedProps;
 
   @override
   _$$SubPartOfLibProps get props => _cachedTypedProps;
@@ -329,10 +316,10 @@ class _$SubPartOfLibComponent extends SubPartOfLibComponent {
   }
 
   @override
-  _$$SubPartOfLibProps typedPropsFactoryJs(JsBackedMap backingMap) => _$$SubPartOfLibProps(backingMap);
+  _$$SubPartOfLibProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$SubPartOfLibProps(backingMap);
 
   @override
-  _$$SubPartOfLibProps typedPropsFactory(Map backingMap) => _$$SubPartOfLibProps(backingMap);
+  _$$SubPartOfLibProps typedPropsFactory(Map? backingMap) => _$$SubPartOfLibProps(backingMap);
 
   /// Let `UiComponent` internals know that this class has been generated.
   @override
@@ -352,10 +339,10 @@ mixin _$SuperPartOfLibPropsAccessorsMixin implements _$SuperPartOfLibProps {
 
   /// <!-- Generated from [_$SuperPartOfLibProps.superProp] -->
   @override
-  String get superProp => (props[_$key__superProp___$SuperPartOfLibProps] ?? null) as String;
+  String? get superProp => (props[_$key__superProp___$SuperPartOfLibProps] ?? null) as String?;
   /// <!-- Generated from [_$SuperPartOfLibProps.superProp] -->
   @override
-  set superProp(String value) => props[_$key__superProp___$SuperPartOfLibProps] = value;
+  set superProp(String? value) => props[_$key__superProp___$SuperPartOfLibProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__superProp___$SuperPartOfLibProps = PropDescriptor(_$key__superProp___$SuperPartOfLibProps);
   static const String _$key__superProp___$SuperPartOfLibProps = 'SuperPartOfLibProps.superProp';

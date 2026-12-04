@@ -1,4 +1,3 @@
-//@dart=2.11
 part of basic.library;
 
 UiFactory<BasicPartOfLibProps> BasicPartOfLib = _$BasicPartOfLib; // ignore: undefined_identifier
@@ -7,16 +6,16 @@ class BasicPartOfLibProps = UiProps with ExamplePropsMixin, BasicPartOfLibPropsM
 class BasicPartOfLibState = UiState with ExampleStateMixin, BasicPartOfLibStateMixin;
 
 mixin BasicPartOfLibPropsMixin on UiProps, ExamplePropsMixin {
-  String basicProp;
-  String basic1;
-  String basic2;
-  String basic3;
-  String basic4;
-  String basic5;
+  String? basicProp;
+  String? basic1;
+  String? basic2;
+  String? basic3;
+  String? basic4;
+  String? basic5;
 }
 
 mixin BasicPartOfLibStateMixin on UiState, ExampleStateMixin {
-  String basicState;
+  String? basicState;
 }
 
 class BasicPartOfLibComponent extends UiStatefulComponent2<BasicPartOfLibProps, BasicPartOfLibState> {

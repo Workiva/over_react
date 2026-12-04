@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'type_parameters.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 @Deprecated('This API is for use only within generated code.'
@@ -43,9 +42,9 @@ const PropsMeta _$metaForNoneProps = PropsMeta(
 mixin $SingleProps<T> on SingleProps<T> {
   static const PropsMeta meta = _$metaForSingleProps;
   @override
-  T get single => (props[_$key__single__SingleProps] ?? null) as T;
+  T? get single => (props[_$key__single__SingleProps] ?? null) as T?;
   @override
-  set single(T value) => props[_$key__single__SingleProps] = value;
+  set single(T? value) => props[_$key__single__SingleProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__single__SingleProps = PropDescriptor(_$key__single__SingleProps);
   static const String _$key__single__SingleProps = 'SingleProps.single';
@@ -75,9 +74,9 @@ const PropsMeta _$metaForSingleProps = PropsMeta(
 mixin $SingleThatWontBeSpecifiedProps<T> on SingleThatWontBeSpecifiedProps<T> {
   static const PropsMeta meta = _$metaForSingleThatWontBeSpecifiedProps;
   @override
-  T get singleThatWontBeSpecified => (props[_$key__singleThatWontBeSpecified__SingleThatWontBeSpecifiedProps] ?? null) as T;
+  T? get singleThatWontBeSpecified => (props[_$key__singleThatWontBeSpecified__SingleThatWontBeSpecifiedProps] ?? null) as T?;
   @override
-  set singleThatWontBeSpecified(T value) => props[_$key__singleThatWontBeSpecified__SingleThatWontBeSpecifiedProps] = value;
+  set singleThatWontBeSpecified(T? value) => props[_$key__singleThatWontBeSpecified__SingleThatWontBeSpecifiedProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__singleThatWontBeSpecified__SingleThatWontBeSpecifiedProps = PropDescriptor(_$key__singleThatWontBeSpecified__SingleThatWontBeSpecifiedProps);
   static const String _$key__singleThatWontBeSpecified__SingleThatWontBeSpecifiedProps = 'SingleThatWontBeSpecifiedProps.singleThatWontBeSpecified';
@@ -107,9 +106,9 @@ const PropsMeta _$metaForSingleThatWontBeSpecifiedProps = PropsMeta(
 mixin $SingleWithBoundProps<S extends Pattern> on SingleWithBoundProps<S> {
   static const PropsMeta meta = _$metaForSingleWithBoundProps;
   @override
-  S get singleWithBound => (props[_$key__singleWithBound__SingleWithBoundProps] ?? null) as S;
+  S? get singleWithBound => (props[_$key__singleWithBound__SingleWithBoundProps] ?? null) as S?;
   @override
-  set singleWithBound(S value) => props[_$key__singleWithBound__SingleWithBoundProps] = value;
+  set singleWithBound(S? value) => props[_$key__singleWithBound__SingleWithBoundProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__singleWithBound__SingleWithBoundProps = PropDescriptor(_$key__singleWithBound__SingleWithBoundProps);
   static const String _$key__singleWithBound__SingleWithBoundProps = 'SingleWithBoundProps.singleWithBound';
@@ -139,13 +138,13 @@ const PropsMeta _$metaForSingleWithBoundProps = PropsMeta(
 mixin $DoubleProps<A, B> on DoubleProps<A, B> {
   static const PropsMeta meta = _$metaForDoubleProps;
   @override
-  A get doubleA => (props[_$key__doubleA__DoubleProps] ?? null) as A;
+  A? get doubleA => (props[_$key__doubleA__DoubleProps] ?? null) as A?;
   @override
-  set doubleA(A value) => props[_$key__doubleA__DoubleProps] = value;
+  set doubleA(A? value) => props[_$key__doubleA__DoubleProps] = value;
   @override
-  B get doubleB => (props[_$key__doubleB__DoubleProps] ?? null) as B;
+  B? get doubleB => (props[_$key__doubleB__DoubleProps] ?? null) as B?;
   @override
-  set doubleB(B value) => props[_$key__doubleB__DoubleProps] = value;
+  set doubleB(B? value) => props[_$key__doubleB__DoubleProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__doubleA__DoubleProps = PropDescriptor(_$key__doubleA__DoubleProps);
   static const PropDescriptor _$prop__doubleB__DoubleProps = PropDescriptor(_$key__doubleB__DoubleProps);
@@ -170,7 +169,7 @@ const PropsMeta _$metaForDoubleProps = PropsMeta(
   keys: $DoubleProps.$propKeys,
 );
 
-_$$SingleProps _$Single([Map backingProps]) => _$$SingleProps(backingProps);
+_$$SingleProps _$Single([Map? backingProps]) => _$$SingleProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -180,7 +179,7 @@ class _$$SingleProps<T> extends GeneratedUiProps with
  SingleProps<T>,
  // If this generated mixin is undefined, it's likely because SingleProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of SingleProps, and check that $SingleProps is exported/imported properly.
  $SingleProps<T> {
-  _$$SingleProps([Map backingMap]) : super(backingMap);
+  _$$SingleProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -197,17 +196,11 @@ class _$$SingleProps<T> extends GeneratedUiProps with
 
   @override
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$SingleProps(accessMap, (map) => _$$SingleProps(map));
-
-  @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
 /// without being shadowed by the `getPropKey` instance extension member.
 const _$getPropKey$_$$SingleProps = getPropKey;
-_$$SingleWithBoundProps _$SingleWithBound([Map backingProps]) => _$$SingleWithBoundProps(backingProps);
+_$$SingleWithBoundProps _$SingleWithBound([Map? backingProps]) => _$$SingleWithBoundProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -217,7 +210,7 @@ class _$$SingleWithBoundProps<S extends Pattern> extends GeneratedUiProps with
  SingleWithBoundProps<S>,
  // If this generated mixin is undefined, it's likely because SingleWithBoundProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of SingleWithBoundProps, and check that $SingleWithBoundProps is exported/imported properly.
  $SingleWithBoundProps<S> {
-  _$$SingleWithBoundProps([Map backingMap]) : super(backingMap);
+  _$$SingleWithBoundProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -234,17 +227,11 @@ class _$$SingleWithBoundProps<S extends Pattern> extends GeneratedUiProps with
 
   @override
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$SingleWithBoundProps(accessMap, (map) => _$$SingleWithBoundProps(map));
-
-  @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
 /// without being shadowed by the `getPropKey` instance extension member.
 const _$getPropKey$_$$SingleWithBoundProps = getPropKey;
-_$$DoubleProps _$Double([Map backingProps]) => _$$DoubleProps(backingProps);
+_$$DoubleProps _$Double([Map? backingProps]) => _$$DoubleProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -254,7 +241,7 @@ class _$$DoubleProps<A, B> extends GeneratedUiProps with
  DoubleProps<A, B>,
  // If this generated mixin is undefined, it's likely because DoubleProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of DoubleProps, and check that $DoubleProps is exported/imported properly.
  $DoubleProps<A, B> {
-  _$$DoubleProps([Map backingMap]) : super(backingMap);
+  _$$DoubleProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -271,17 +258,11 @@ class _$$DoubleProps<A, B> extends GeneratedUiProps with
 
   @override
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$DoubleProps(accessMap, (map) => _$$DoubleProps(map));
-
-  @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
 /// without being shadowed by the `getPropKey` instance extension member.
 const _$getPropKey$_$$DoubleProps = getPropKey;
-_$$ConcreteNoneProps _$ConcreteNone([Map backingProps]) => _$$ConcreteNoneProps(backingProps);
+_$$ConcreteNoneProps _$ConcreteNone([Map? backingProps]) => _$$ConcreteNoneProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -298,7 +279,7 @@ $SingleThatWontBeSpecifiedProps,SingleWithBoundProps<RegExp>,
 $SingleWithBoundProps<RegExp>,DoubleProps<double, int>,
  // If this generated mixin is undefined, it's likely because DoubleProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of DoubleProps, and check that $DoubleProps is exported/imported properly.
 $DoubleProps<double, int> implements ConcreteNoneProps {
-  _$$ConcreteNoneProps([Map backingMap]) : super(backingMap);
+  _$$ConcreteNoneProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -323,17 +304,11 @@ $DoubleProps<double, int> implements ConcreteNoneProps {
 
   @override
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$ConcreteNoneProps(accessMap, (map) => _$$ConcreteNoneProps(map));
-
-  @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
 /// without being shadowed by the `getPropKey` instance extension member.
 const _$getPropKey$_$$ConcreteNoneProps = getPropKey;
-_$$ConcreteArgsProps _$ConcreteArgs([Map backingProps]) => _$$ConcreteArgsProps(backingProps);
+_$$ConcreteArgsProps _$ConcreteArgs([Map? backingProps]) => _$$ConcreteArgsProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -350,7 +325,7 @@ $SingleThatWontBeSpecifiedProps,SingleWithBoundProps<RegExp>,
 $SingleWithBoundProps<RegExp>,DoubleProps<U, V>,
  // If this generated mixin is undefined, it's likely because DoubleProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of DoubleProps, and check that $DoubleProps is exported/imported properly.
 $DoubleProps<U, V> implements ConcreteArgsProps<U, V> {
-  _$$ConcreteArgsProps([Map backingMap]) : super(backingMap);
+  _$$ConcreteArgsProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -375,12 +350,6 @@ $DoubleProps<U, V> implements ConcreteArgsProps<U, V> {
 
   @override
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$ConcreteArgsProps(accessMap, (map) => _$$ConcreteArgsProps(map));
-
-  @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
 /// without being shadowed by the `getPropKey` instance extension member.
