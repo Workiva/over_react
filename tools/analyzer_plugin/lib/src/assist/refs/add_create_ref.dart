@@ -48,8 +48,7 @@ void addUseOrCreateRef(
   RefTypeToReplace? refTypeToReplace;
   Expression? callbackRefPropRhs;
 
-  final withNullability = result.libraryElement.isNonNullableByDefault;
-  final refTypeName = usage.isDom ? 'Element${withNullability ? '?' : ''}' : 'dynamic';
+  final refTypeName = usage.isDom ? 'Element?' : 'dynamic';
 
   final refProp = usage.cascadedProps.firstWhereOrNull((prop) => prop.name.name == 'ref');
   if (refProp != null) {
@@ -63,7 +62,7 @@ void addUseOrCreateRef(
       refTypeToReplace = RefTypeToReplace.callback;
       createRefField = _getRefCallbackAssignedField(rhs);
       if (createRefField != null) {
-        createRefFieldName = createRefField.name;
+        createRefFieldName = createRefField.name!;
       }
     }
 
@@ -108,15 +107,15 @@ void addUseOrCreateRef(
     // Append all usages of the field the return value of createRef() is assigned to with `.current`
     allDescendantsOfType<Identifier>(result.unit).where((identifier) {
       // Don't replace the field declaration or existing usages in the ref, since we do that elsewhere.
-      if (identifier.thisOrAncestorOfType<VariableDeclaration>()?.declaredElement == createRefField ||
+      if (identifier.thisOrAncestorOfType<VariableDeclaration>()?.declaredFragment?.element == createRefField ||
           identifier.thisOrAncestorMatching((ancestor) => ancestor == callbackRefPropRhs) != null) {
         return false;
       }
 
-      if (identifier.staticElement is VariableElement) {
-        return identifier.staticElement == createRefField;
+      if (identifier.element is VariableElement) {
+        return identifier.element == createRefField;
       }
-      return identifier.staticElement?.tryCast<PropertyAccessorElement>()?.variable == createRefField;
+      return identifier.element?.tryCast<PropertyAccessorElement>()?.variable == createRefField;
     }).forEach((identifier) {
       builder.addInsertion(identifier.end, (_builder) {
         _builder.write('.current');
@@ -167,14 +166,14 @@ VariableElement? _getRefCallbackAssignedField(Expression refPropRhs) {
   if (refCallbackArg == null) return null;
 
   final referencesToArg = allDescendantsOfType<Identifier>(function.body)
-      .where((identifier) => identifier.staticElement == refCallbackArg.declaredElement);
+      .where((identifier) => identifier.element == refCallbackArg.declaredFragment?.element);
 
   for (final reference in referencesToArg) {
     final parent = reference.parent;
     if (parent is AssignmentExpression && parent.rightHandSide == reference) {
       final lhs = parent.leftHandSide;
       if (lhs is Identifier) {
-        final varInFnComponent = lhs.staticElement?.tryCast<VariableElement>();
+        final varInFnComponent = lhs.element?.tryCast<VariableElement>();
         final varInClassComponent =
             lhs.parent?.tryCast<AssignmentExpression>()?.writeElement?.tryCast<PropertyAccessorElement>()?.variable;
         return varInFnComponent ?? varInClassComponent;
@@ -189,14 +188,14 @@ Pair<int, AstNode> _getRefInsertionLocation(AstNode node, LineInfo lineInfo) {
   final closestUnit = node.thisOrAncestorOfType<CompilationUnit>();
   // For now, don't support expression bodies since we can't easily insert a ref statement
   final closestFunctionBody = node.thisOrAncestorOfType<BlockFunctionBody>();
-  final closestClass = node.thisOrAncestorOfType<ClassDeclaration>();
+  final closestClassBody = node.thisOrAncestorOfType<BlockClassBody>();
 
   AstNode parent;
   int offset;
 
-  if (closestClass != null) {
-    parent = closestClass;
-    offset = nextLine(closestClass.leftBracket.end, lineInfo);
+  if (closestClassBody != null) {
+    parent = closestClassBody;
+    offset = nextLine(closestClassBody.leftBracket.end, lineInfo);
   } else if (closestFunctionBody != null) {
     parent = closestFunctionBody;
     offset = nextLine(closestFunctionBody.block.leftBracket.end, lineInfo);

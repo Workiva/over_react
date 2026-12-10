@@ -23,7 +23,7 @@ UiFactory<V2Props> V2 = castUiFactory(_$V2);
 
 // ignore: undefined_class, mixin_of_non_class
 class V2Props extends _$V2Props with _$V2PropsAccessorsMixin {
-  // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+  // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
   static const PropsMeta meta = _$metaForV2Props;
 }
 
@@ -69,7 +69,7 @@ class V2Component extends UiComponent2<V2Props> {
 
 // ignore: undefined_class, mixin_of_non_class
 abstract class V2AbstractProps extends _$V2AbstractProps with _$V2AbstractPropsAccessorsMixin {
-  // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+  // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
   static const PropsMeta meta = _$metaForV2AbstractProps;
 }
 
@@ -219,7 +219,7 @@ class V4ConcreteComponent extends UiComponent2<V4ConcreteProps> {
 
 @PropsMixin()
 abstract class V2PropsMixin {
-  // ignore: undefined_identifier, undefined_class, const_initialized_with_non_constant_value
+  // ignore: undefined_unqualified_name_read, undefined_class, const_initialized_with_non_constant_value
   static const PropsMeta meta = _$metaForV2PropsMixin;
 
   Map get props;
@@ -335,12 +335,12 @@ mixin V4PropsMixin on UiProps {
 
 
 @Factory()
-// ignore: undefined_identifier, invalid_assignment
+// ignore: undefined_unqualified_name_read, invalid_assignment
 UiFactory<ExtendsV2Props> ExtendsV2 = castUiFactory(_$ExtendsV2);
 
 // ignore: undefined_class, mixin_of_non_class
 class ExtendsV2Props extends _$ExtendsV2Props with _$ExtendsV2PropsAccessorsMixin {
-  // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+  // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
   static const PropsMeta meta = _$metaForExtendsV2Props;
 }
 
@@ -506,7 +506,7 @@ UiFactory<Component1WithDefaultsProps> Component1WithDefaults = castUiFactory(_$
 
 // ignore: undefined_class, mixin_of_non_class
 class Component1WithDefaultsProps extends _$Component1WithDefaultsProps with _$Component1WithDefaultsPropsAccessorsMixin {
-  // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+  // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
   static const PropsMeta meta = _$metaForComponent1WithDefaultsProps;
 }
 
@@ -531,7 +531,7 @@ UiFactory<V2WithDefaultsProps> V2WithDefaults = castUiFactory(_$V2WithDefaults);
 
 // ignore: undefined_class, mixin_of_non_class
 class V2WithDefaultsProps extends _$V2WithDefaultsProps with _$V2WithDefaultsPropsAccessorsMixin {
-  // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+  // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
   static const PropsMeta meta = _$metaForV2WithDefaultsProps;
 }
 

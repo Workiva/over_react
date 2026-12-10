@@ -30,6 +30,5 @@ analyzer:
 
 linter:
   rules:
-    - avoid_returning_null_for_future
     - avoid_void_async
     - implementation_imports

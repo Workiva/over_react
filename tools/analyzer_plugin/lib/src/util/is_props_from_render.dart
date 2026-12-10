@@ -13,7 +13,7 @@ import 'package:over_react_analyzer_plugin/src/util/react_types.dart';
 ///   - accessed on a component instance (for example: `componentRef.props`)
 bool isPropsFromRender(Expression expression) {
   if (expression is SimpleIdentifier) {
-    final targetElement = expression.staticElement;
+    final targetElement = expression.element;
     if (targetElement == null) return false;
 
     // Class Component props with implicit `this`

@@ -93,7 +93,7 @@ void main() {
 
       test('unresolved identifiers', () async {
         expect(isPropsFromRender(await getExpressionToTest(r'''
-          // ignore: undefined_identifier
+          // ignore: undefined_unqualified_name_read
           returnsExpressionToTest() => identifierThatDoesNotExist;
         ''')), isFalse);
       });

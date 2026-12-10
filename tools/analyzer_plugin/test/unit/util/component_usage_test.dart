@@ -275,7 +275,7 @@ void main() {
                 wrappedSource,
                 imports: builderSource.imports +
                     r'''
-                    UiFactory<ParentProps> Parent = _$Parent; // ignore: undefined_identifier, invalid_assignment
+                    UiFactory<ParentProps> Parent = _$Parent; // ignore: undefined_unqualified_name_read, invalid_assignment
                     mixin ParentProps on UiProps {}
                 ''',
                 isResolved: true,
@@ -846,7 +846,7 @@ class BuilderTestCase {
 
 const fooComponents = /*language=dart*/ r'''
 import 'package:over_react/over_react.dart';
-UiFactory<FooProps> Foo = _$Foo; // ignore: undefined_identifier, invalid_assignment
+UiFactory<FooProps> Foo = _$Foo; // ignore: undefined_unqualified_name_read, invalid_assignment
 mixin FooProps on UiProps {
   var cascadedProp;
   var bar;
@@ -871,7 +871,7 @@ class FooComponent extends UiComponent2<FooProps> {
   @override
   void render() {}
 }
-UiFactory<BarProps> Bar = _$Bar; // ignore: undefined_identifier, invalid_assignment
+UiFactory<BarProps> Bar = _$Bar; // ignore: undefined_unqualified_name_read, invalid_assignment
 mixin BarProps on UiProps {}
 class BarComponent extends UiComponent2<BarProps> {
   @override
@@ -934,7 +934,7 @@ const buildersToTest = {
       import 'package:over_react/over_react.dart';
       // Suppress warnings for the invalid invocation of this factory;
       // we want to make sure it gets picked up even when using a resolved AST.
-      // ignore_for_file: unresolved_identifier, undefined_function
+      // ignore_for_file: unresolved_identifier, undefined_unqualified_name_read
     ''',
     canBuilderResolve: false,
     componentName: 'Unresolved',

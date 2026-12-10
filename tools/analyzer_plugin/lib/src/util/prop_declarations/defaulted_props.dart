@@ -47,14 +47,15 @@ import 'package:over_react_analyzer_plugin/src/over_react_builder_parsing.dart' 
 /// - `SomePropsMixin`: `null`
 Set<String>? getDefaultedPropsForComponentWithPropsClass(InterfaceElement propsClassElement) {
   // We'll use this offset to find the AST node that declares this element.
-  final propsClassNameOffset = propsClassElement.nameOffset;
-  if (propsClassNameOffset == -1) return null;
+  final propsClassFragment = propsClassElement.firstFragment;
+  final propsClassNameOffset = propsClassFragment.nameOffset;
+  if (propsClassNameOffset == null || propsClassNameOffset == -1) return null;
 
   //
   // Get the AST for the file that declares propsClassElement.
   //
 
-  final propsClassFileSource = propsClassElement.source;
+  final propsClassFileSource = propsClassFragment.libraryFragment.source;
 
   // tl;dr: Don't try to handle v3_legacyDart2Only boilerplate
   //
@@ -66,12 +67,13 @@ Set<String>? getDefaultedPropsForComponentWithPropsClass(InterfaceElement propsC
 
   // Before we parse the AST, try to short-circuit if possible if there's definitely no default props in the file.
   // This optimizes for files with only function components.
-  final libraryMightContainClassComponentWithDefaults = propsClassElement.enclosingElement.classes
+  final libraryMightContainClassComponentWithDefaults = propsClassFragment.libraryFragment.classes
+      .map((classFragment) => classFragment.element)
       // We could use `clazz.isClassComponent` here, but that may be slower than not filtering classes due to
       // `ClassElement.allSupertypes` being computed.
       .any((clazz) =>
           clazz != propsClassElement &&
-          (clazz.accessors.any((m) => m.name == 'defaultProps') ||
+          (clazz.getters.any((m) => m.name == 'defaultProps') ||
               clazz.methods.any((m) => m.name == 'getDefaultProps')));
   if (!libraryMightContainClassComponentWithDefaults) return null;
 
@@ -86,12 +88,12 @@ Set<String>? getDefaultedPropsForComponentWithPropsClass(InterfaceElement propsC
   //
   for (final declaration in orbp.parseDeclarations(result.unit, null)) {
     if (declaration is orbp.ClassComponentDeclaration) {
-      if (declaration.props.either.node.name.offset == propsClassNameOffset) {
+      if (declaration.props.either.name.offset == propsClassNameOffset) {
         return declaration.component.defaultedPropNames;
       }
     } else if (declaration is orbp.LegacyClassComponentDeclaration) {
       // For legacy boilerplate, the public props class used in all the typing is the companion node.
-      if (declaration.props.companion?.node.name.offset == propsClassNameOffset) {
+      if (declaration.props.companion?.name.offset == propsClassNameOffset) {
         return declaration.component.defaultedPropNames;
       }
     }

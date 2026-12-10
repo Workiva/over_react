@@ -2,7 +2,6 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:collection/collection.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -56,7 +55,7 @@ Future<ResolvedUnitResult> resolveFileAndGeneratedPart(SharedAnalysisContext sha
   expect(filterErrors(partResult.errors), isEmpty,
       reason: 'generated file should be free of analysis errors. Full generated source:\n$partSource');
   // Check whether part declarations show up in the main library as a way of verifying they're wired up correctly
-  expect(libraryResult.libraryElement.topLevelElements, contains(partResult.unit.declaredElement!.classes.first),
+  expect(libraryResult.libraryElement.children, contains(partResult.libraryFragment.classes.first.element),
       reason: 'generated part should be wired up to parent library');
 
   return libraryResult;
@@ -73,16 +72,18 @@ extension on String {
 }
 
 InterfaceElement getInterfaceElement(ResolvedUnitResult result, String name) =>
-    result.libraryElement.topLevelElements.whereType<InterfaceElement>().singleWhere((e) => e.name == name);
+    result.libraryElement.children.whereType<InterfaceElement>().singleWhere((e) => e.name == name);
 
 InterfaceElement getImportedInterfaceElement(ResolvedUnitResult result, String name) =>
-    result.libraryElement.importedLibraries.map((l) => l.exportNamespace.get(name)).whereNotNull().single
+    result.libraryElement.firstFragment.importedLibraries.map((l) => l.exportNamespace.get2(name)).nonNulls.single
         as InterfaceElement;
 
 extension FieldElementMatchers on TypeMatcher<FieldElement> {
   TypeMatcher<FieldElement> havingName(dynamic matcher) => having((f) => f.name, 'name', matcher);
 
-  TypeMatcher<FieldElement> havingIsSynthetic(dynamic matcher) => having((f) => f.isSynthetic, 'isSynthetic', matcher);
+  TypeMatcher<FieldElement> havingIsOriginDeclaration(dynamic matcher) =>
+      having((f) => f.isOriginDeclaration, 'isOriginDeclaration', matcher);
 
-  TypeMatcher<FieldElement> havingSourceUri(dynamic matcher) => having((f) => f.source?.uri, 'source.uri', matcher);
+  TypeMatcher<FieldElement> havingSourceUri(dynamic matcher) =>
+      having((f) => f.firstFragment.libraryFragment.source.uri, 'firstFragment.libraryFragment.source.uri', matcher);
 }

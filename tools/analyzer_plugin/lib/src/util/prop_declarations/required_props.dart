@@ -19,23 +19,18 @@ RequiredPropInfo getAllRequiredProps(InterfaceElement element) {
   final requiredFieldsByName = <String, FieldElement>{};
   final propRequirednessByName = <String, PropRequiredness>{};
   for (final propField in getAllProps(element)) {
-    final name = propField.name;
+    final name = propField.name!;
 
     if (ignoredRequiredPropNames?.contains(name) ?? false) {
-      // Even if this prop is declared as required, the consuming class wants to ignore it.
       propRequirednessByName[name] = PropRequiredness.ignoredByConsumingClass;
       continue;
     }
 
     if (ignoredDefaultPropNames?.contains(name) ?? false) {
-      // Even if this prop is declared as required, the consuming class wants to ignore it.
       propRequirednessByName[name] = PropRequiredness.ignoredViaDefault;
       continue;
     }
 
-    // If there's an existing entry, we're dealing with a redeclared prop in a different mixin
-    // (either an explicit override or not) that we processed in a previous iteration.
-    // Since it could have a different requiredness, use the maximum requiredness between the two.
     final requiredness = maxRequiredness(_getPropRequiredness(propField), propRequirednessByName[name]);
 
     propRequirednessByName[name] = requiredness;
@@ -69,7 +64,7 @@ PropRequiredness _getPropRequiredness(FieldElement propField) {
     return PropRequiredness.late;
   }
 
-  if (propField.metadata.any((annotation) {
+  if (propField.metadata.annotations.any((annotation) {
     if (annotation.element?.library?.name != 'over_react.component_declaration.annotations') {
       return false;
     }
@@ -144,7 +139,7 @@ PropRequiredness maxRequiredness(PropRequiredness a, PropRequiredness? b) {
 /// Returns whether required prop validation is disabled for a given prop declared via [propField],
 /// via the `@disableRequiredPropValidation` annotation.
 bool isRequiredPropValidationDisabled(FieldElement propField) {
-  return propField.metadata.any((annotation) {
+  return propField.metadata.annotations.any((annotation) {
     return annotation
             .computeConstantValue()
             ?.type
@@ -166,6 +161,6 @@ Set<String>? getIgnoredRequiredPropNames(InterfaceElement element) {
   return ignoredNamesValue?.map((v) => v.toStringValue()).whereNotNull().toSet();
 }
 
-DartObject? _getPropsAnnotation(InterfaceElement element) => element.metadata
+DartObject? _getPropsAnnotation(InterfaceElement element) => element.metadata.annotations
     .firstWhereOrNull((m) => m.element.tryCast<ConstructorElement>()?.enclosingElement.name == 'Props')
     ?.computeConstantValue();

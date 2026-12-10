@@ -32,7 +32,7 @@ mixin ${prefix}State on UiState {}
 import 'package:over_react/over_react.dart';
 part '${p.basenameWithoutExtension(filename)}.over_react.g.dart';
 
-UiFactory<${prefix}Props> $prefix = _\$$prefix; // ignore: undefined_identifier
+UiFactory<${prefix}Props> $prefix = _\$$prefix; // ignore: undefined_unqualified_name_read
 
 mixin ${prefix}Props on UiProps {}
 ${isStateful ? stateMixin : ''}
@@ -51,7 +51,7 @@ ${includeDefaultProps ? getDefaultProps : ''}${includeDefaultProps && isStateful
 import 'package:over_react/over_react.dart';
 part '${p.basenameWithoutExtension(filename)}.over_react.g.dart';
 
-UiFactory<${prefix}Props> $prefix = _\$$prefix; // ignore: undefined_identifier
+UiFactory<${prefix}Props> $prefix = _\$$prefix; // ignore: undefined_unqualified_name_read
 
 mixin ${prefix}Props on UiProps {}
 

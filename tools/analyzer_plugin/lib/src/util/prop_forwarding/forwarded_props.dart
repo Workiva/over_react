@@ -36,7 +36,7 @@ class ForwardedProps {
     if (forwardingConfig == null) return false;
 
     // Handle legacy classes being passed in.
-    if (propsClass.name.startsWith(r'_$')) {
+    if ((propsClass.name ?? '').startsWith(r'_$')) {
       // Look up the companion and use that instead, since that's what will be referenced in the forwarding config.
       // E.g., for `_$FooProps`, find `FooProps`, since consumers will be using `FooProps` when setting up prop forwarding.
       final companion = propsClassBeingForwarded.thisAndAllSuperInterfaces
@@ -74,8 +74,6 @@ ForwardedProps? computeForwardedProps(FluentComponentUsage usage) {
 
   for (final invocation in usage.cascadedMethodInvocations) {
     final methodName = invocation.methodName.name;
-    final arg = invocation.node.argumentList.arguments.firstOrNull;
-
     if (methodName == 'addProps' || methodName == 'modifyProps') {
       // If props are conditionally forwarded, don't count them.
       final hasConditionArg = invocation.node.argumentList.arguments.length > 1;
@@ -83,6 +81,7 @@ ForwardedProps? computeForwardedProps(FluentComponentUsage usage) {
     }
 
     final isAddAllOrAddProps = methodName == 'addProps' || methodName == 'addAll';
+    final arg = invocation.node.argumentList.arguments.firstOrNull?.argumentExpression;
 
     // ..addProps(props)
     if (isAddAllOrAddProps && arg != null && isPropsFromRender(arg)) {
@@ -114,7 +113,7 @@ ForwardedProps? computeForwardedProps(FluentComponentUsage usage) {
     } else if (
         // ..addUnconsumedProps(props, consumedProps)
         methodName == 'addUnconsumedProps') {
-      final consumedPropsArg = invocation.node.argumentList.arguments.elementAtOrNull(1);
+      final consumedPropsArg = invocation.node.argumentList.arguments.elementAtOrNull(1)?.argumentExpression;
       if (arg != null && consumedPropsArg != null && isPropsFromRender(arg)) {
         final propsType = arg.staticType?.typeOrBound.tryCast<InterfaceType>()?.element;
         if (propsType != null) {
