@@ -93,7 +93,7 @@ class CreateRefUsageVisitor extends GeneralizingAstVisitor<void> {
   void visitMethodInvocation(MethodInvocation node) {
     super.visitMethodInvocation(node);
     final methodName = node.methodName;
-    final uri = methodName.staticElement?.source?.uri;
+    final uri = methodName.element?.firstFragment.libraryFragment?.source.uri;
 
     if (methodName.name == 'createRef' && uri != null && isUriWithinPackage(uri, 'over_react')) {
       createRefInvocations.add(methodName);

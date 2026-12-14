@@ -1,7 +1,7 @@
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/dart/element/visitor.dart';
+import 'package:analyzer/dart/element/visitor2.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
@@ -20,11 +20,16 @@ Future<void> registerContributorMetadata(List<DocsGenerationConfig> configs) asy
       in Glob('lib/src/{${configs.map((c) => c.srcDir).join(',')}}/**').listSync().map((f) => p.canonicalize(f.path))) {
     final resolvedUnit =
         await collection.contextFor(filePath).currentSession.getResolvedUnit(filePath) as ResolvedUnitResult;
-    resolvedUnit.unit.declaredElement!.accept(ContributorVisitor(configs));
+    // Only visit classes declared in this file (as opposed to visiting its whole library),
+    // so that libraries with parts don't get visited (and registered) multiple times.
+    final visitor = ContributorVisitor(configs);
+    for (final classFragment in resolvedUnit.libraryFragment.classes) {
+      classFragment.element.accept(visitor);
+    }
   }
 }
 
-class ContributorVisitor extends RecursiveElementVisitor<void> {
+class ContributorVisitor extends RecursiveElementVisitor2<void> {
   final List<DocsGenerationConfig> _configs;
   ContributorVisitor(this._configs);
 
@@ -36,8 +41,8 @@ class ContributorVisitor extends RecursiveElementVisitor<void> {
         continue;
       }
 
-      final annotatedFields = element.fields
-          .where((f) => f.metadata.any((a) => a.element!.thisOrAncestorOfType<ClassElement>()?.name == 'DocsMeta'));
+      final annotatedFields = element.fields.where((f) =>
+          f.metadata.annotations.any((a) => a.element!.thisOrAncestorOfType<ClassElement>()?.name == 'DocsMeta'));
       for (final field in annotatedFields) {
         if (!field.isConst) {
           throw UnsupportedError(

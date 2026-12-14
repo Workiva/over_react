@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [ 3.9.0, stable ]
+        sdk: [ 3.13.0, stable ]
     steps:
       - uses: actions/checkout@v4
       - id: setup-dart
@@ -143,7 +143,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [ stable ]
+        sdk: [ 3.13.0, stable ]
     steps:
       - uses: actions/checkout@v4
       - id: setup-dart

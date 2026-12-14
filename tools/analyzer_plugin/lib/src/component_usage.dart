@@ -45,7 +45,7 @@ class FluentComponentUsage {
   TopLevelVariableElement? get factoryTopLevelVariableElement {
     final factory = this.factory;
     if (factory is Identifier) {
-      final staticElement = factory.staticElement;
+      final staticElement = factory.element;
       VariableElement? variable;
       if (staticElement is VariableElement) {
         variable = staticElement;
@@ -92,9 +92,9 @@ class FluentComponentUsage {
 
     final builder = this.builder;
     if (builder is MethodInvocation) {
-      final methodElement = builder.methodName.staticElement?.tryCast<MethodElement>();
+      final methodElement = builder.methodName.element?.tryCast<MethodElement>();
       if (methodElement != null && methodElement.isStatic) {
-        final className = methodElement.enclosingElement.name;
+        final className = methodElement.enclosingElement?.name;
         if (className != null) {
           return className + '.' + builder.methodName.name;
         }
@@ -140,7 +140,7 @@ class FluentComponentUsage {
     }
 
     for (final child in arguments) {
-      yield ExpressionComponentChild(child, isVariadic: true);
+      yield ExpressionComponentChild(child.argumentExpression, isVariadic: true);
     }
   }
 
@@ -530,7 +530,7 @@ class _ResolvedExpressionVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   visitIdentifier(Identifier node) {
-    if (node.staticElement == null) {
+    if (node.element == null) {
       hasUnresolvedOrDynamicReferences = true;
     }
 

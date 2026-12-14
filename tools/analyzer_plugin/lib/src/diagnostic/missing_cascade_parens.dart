@@ -122,7 +122,7 @@ class MissingCascadeParensDiagnostic extends DiagnosticContributor {
           debug.log(() => 'expr.parent: ${expr?.parent?.runtimeType} ${expr?.parent?.toSource()}',
               () => result.locationFor(node));
 
-          if (expr != null && (expr.argumentList.arguments.firstOrNull?.staticType?.isPropsClass ?? false)) {
+          if (expr != null && (expr.argumentList.arguments.firstOrNull?.argumentExpression.staticType?.isPropsClass ?? false)) {
             await collector.addErrorWithFix(
               code,
               result.locationFor(node),

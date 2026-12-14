@@ -82,7 +82,7 @@ class NodeLocator extends UnifyingAstVisitor<void> {
     // Names do not have AstNodes but offsets at the end should be treated as
     // part of the declaration (not parameter list).
     if (_startOffset == _endOffset &&
-        _startOffset == (node.name ?? node.returnType).end) {
+        _startOffset == (node.name ?? node.typeName)?.end) {
       _foundNode = node;
       return;
     }
@@ -201,7 +201,7 @@ class NodeLocator2 extends UnifyingAstVisitor<void> {
     // Names do not have AstNodes but offsets at the end should be treated as
     // part of the declaration (not parameter list).
     if (_startOffset == _endOffset &&
-        _startOffset == (node.name ?? node.returnType).end) {
+        _startOffset == (node.name ?? node.typeName)?.end) {
       _foundNode = node;
       return;
     }

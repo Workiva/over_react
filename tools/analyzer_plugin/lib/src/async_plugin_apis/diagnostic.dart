@@ -137,8 +137,7 @@ class _DiagnosticGenerator {
 
   /// Initialize a newly created errors generator to use the given
   /// [contributors].
-  _DiagnosticGenerator(this.contributors, {required ErrorSeverityProvider errorSeverityProvider})
-      : _errorSeverityProvider = errorSeverityProvider;
+  _DiagnosticGenerator(this.contributors, {required this._errorSeverityProvider});
 
   final ErrorSeverityProvider _errorSeverityProvider;
 

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
 import 'package:logging/logging.dart';
@@ -23,22 +21,21 @@ Future<String> generateOverReactPart({
   final inputAsset = AssetId(packageName, libraryPath);
   final expectedOutputAssetId = AssetId(packageName, p.setExtension(libraryPath, '.over_react.g.dart'));
 
-  final reader = InMemoryAssetReader(sourceAssets: <AssetId, String>{
-    inputAsset: librarySource,
-  });
-  final writer = InMemoryAssetWriter();
-
-  final builderLogger = Logger.detached('builderLogger');
   final recordedLogs = <LogRecord>[];
-  final logSubscription = builderLogger.onRecord.listen(recordedLogs.add);
 
+  final TestBuilderResult buildResult;
   try {
-    await runBuilder(overReactBuilder(null), [inputAsset], reader, writer, null, logger: builderLogger);
+    buildResult = await testBuilder(
+      overReactBuilder(null),
+      {inputAsset.toString(): librarySource},
+      rootPackage: packageName,
+      onLog: recordedLogs.add,
+      // Keep outputs at the same paths as the input, so they can be read via expectedOutputAssetId.
+      flattenOutput: true,
+    );
   } catch(e, st) {
     throw Exception('Error running over_react builder:\n$e\n$st');
   }
-
-  await logSubscription.cancel();
 
   String loggerOutputString() => '\nLogger output:\n${recordedLogs.join('\n')}';
 
@@ -46,10 +43,9 @@ Future<String> generateOverReactPart({
     throw Exception('Build contained severe error logs, and throwOnSevereErrors is true.${loggerOutputString()}');
   }
 
-  final output = writer.assets[expectedOutputAssetId];
-  if (output == null || writer.assets.length != 1) {
-    throw Exception('Expected a single output of $expectedOutputAssetId, but actual outputs were: ${writer.assets}.'
+  if (buildResult.outputs.length != 1 || buildResult.outputs.single != expectedOutputAssetId) {
+    throw Exception('Expected a single output of $expectedOutputAssetId, but actual outputs were: ${buildResult.outputs}.'
         '${loggerOutputString()}');
   }
-  return utf8.decode(output);
+  return buildResult.readerWriter.testing.readString(expectedOutputAssetId);
 }

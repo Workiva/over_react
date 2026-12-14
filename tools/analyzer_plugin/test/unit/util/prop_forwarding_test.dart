@@ -918,7 +918,7 @@ void main() {
 
         group('unresolved props mixin references in ', () {
           const unresolvablePropsMixinsSet = '''{
-            NotARealPropsMixin, // ignore: undefined_identifier
+            NotARealPropsMixin, // ignore: undefined_unqualified_name_read
           }''';
 
           test('getPropsToForward', () => sharedTest('''
@@ -965,7 +965,7 @@ void main() {
           test('is unresolvable', () => sharedTest('''
             ..addUnconsumedProps(
               props,
-              unresolvedConsumedPropsVariable, // ignore: undefined_identifier
+              unresolvedConsumedPropsVariable, // ignore: undefined_unqualified_name_read
             )
           '''));
 
@@ -980,7 +980,7 @@ void main() {
         group('consumedProps getter that ', () {
           test('references props meta that cannot be resolved', () => sharedClassConsumedPropsTest('''
             => [
-              NotARealPropsMixin.meta, // ignore: undefined_identifier
+              NotARealPropsMixin.meta, // ignore: undefined_unqualified_name_read
             ];
           '''));
 

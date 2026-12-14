@@ -21,7 +21,7 @@ import 'exhaustive_deps_test_cases.dart' as test_cases;
 void main() {
   group('ExhaustiveDeps', () {
     String getPreamble([String fileName = 'test.dart']) => '''
-// ignore_for_file: unused_import, unused_local_variable
+// ignore_for_file: unused_import, unused_local_variable, unused_element
     
 import 'dart:html';
 
@@ -33,9 +33,6 @@ part '${fileName.replaceFirst('.dart', '.over_react.g.dart')}';
 // Implement APIs not defined in MockSdk
 dynamic window;
 String jsonEncode(Object object) => 'json';
-extension on List {
-  set length(int newLength) {}
-}
 
 mixin TestProps on UiProps {
   var foo;
@@ -104,7 +101,7 @@ class ObjectWithWritableField {
     bool errorFilter(AnalysisError error, {required bool isFromPlugin}) =>
         defaultErrorFilter(error, isFromPlugin: isFromPlugin) &&
         // These are intentionally undefined references
-        !(error.code == 'undefined_identifier' && error.message.contains("Undefined name 'unresolved'."));
+        !(error.code == 'undefined_unqualified_name_read' && error.message.contains("Undefined name 'unresolved'."));
 
     Future<HooksExhaustiveDepsDiagnosticTest> setUpTestBase(TestCase testCase) async {
       final additionalHooks = testCase.options
@@ -291,7 +288,7 @@ class ObjectWithWritableField {
 
                     // The source is indented differently, so we'll format before comparing instead to get better
                     // failure messages if they don't match (equalsIgnoringWhitespace has pretty hard to read messages).
-                    final formatter = DartFormatter();
+                    final formatter = DartFormatter(languageVersion: DartFormatter.latestLanguageVersion);
                     String tryFormat(String source, String sourceName) {
                       try {
                         return formatter.format(source);
@@ -363,10 +360,10 @@ class ObjectWithWritableField {
         test('an unresolved namespaced import', () async {
           final unit = (await parseAndGetResolvedUnit(r'''
             test() {
-              // ignore: undefined_identifier
+              // ignore: undefined_unqualified_name_read
               foo.useEffect(() {}, []);
               // Force this to be a FunctionExpressionInvocation
-              // ignore: undefined_identifier
+              // ignore: undefined_unqualified_name_read
               (foo.useEffect)(() {}, []);
             }
           ''')).unit;

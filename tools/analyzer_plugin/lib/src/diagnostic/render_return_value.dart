@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:over_react_analyzer_plugin/src/diagnostic_contributor.dart';
 import 'package:over_react_analyzer_plugin/src/diagnostic/invalid_child.dart';
 import 'package:over_react_analyzer_plugin/src/fluent_interface_util.dart';
@@ -129,7 +130,7 @@ class RenderReturnValueDiagnostic extends DiagnosticContributor {
 
     for (final returnExpression in allReturnExpressions) {
       final returnType = returnExpression.staticType;
-      if (returnType == null || returnType.isDynamic || returnType.isDartCoreObject || returnType.isVoid) {
+      if (returnType == null || returnType is DynamicType || returnType.isDartCoreObject || returnType is VoidType) {
         continue;
       }
 
@@ -141,14 +142,14 @@ class RenderReturnValueDiagnostic extends DiagnosticContributor {
           await collector.addErrorWithFix(
             code,
             location,
-            errorMessageArgs: [returnType.getDisplayString(withNullability: false), missingBuilderMessageSuffix],
+            errorMessageArgs: [returnType.getDisplayString(), missingBuilderMessageSuffix],
             fixKind: addBuilderInvocationFix,
             computeFix: () => buildFileEdit(result, (builder) {
               buildMissingInvocationEdits(returnExpression, builder);
             }),
           );
         } else {
-          collector.addError(code, location, errorMessageArgs: [returnType.getDisplayString(withNullability: false)]);
+          collector.addError(code, location, errorMessageArgs: [returnType.getDisplayString()]);
         }
       });
 
@@ -176,7 +177,7 @@ class ClassComponentRenderVisitor extends SimpleAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    if (node.declaredElement?.isComponentClass ?? false) {
+    if (node.declaredFragment?.element.isComponentClass ?? false) {
       node.visitChildren(this);
     }
   }

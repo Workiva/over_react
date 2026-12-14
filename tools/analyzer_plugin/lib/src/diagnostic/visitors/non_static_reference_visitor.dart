@@ -58,7 +58,7 @@ class ReferenceVisitor extends RecursiveAstVisitor<void> {
 /// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 bool referencesImplicitThis(SimpleIdentifier identifier) {
   // prepare element
-  final element = identifier.staticElement;
+  final element = identifier.element;
   if (element == null) return false;
   if (!(element is MethodElement || element is PropertyAccessorElement)) {
     return false;
@@ -69,7 +69,7 @@ bool referencesImplicitThis(SimpleIdentifier identifier) {
     return false;
   }
   // not a class member
-  final Element? enclosingElement = element.enclosingElement;
+  final enclosingElement = element.enclosingElement;
   if (enclosingElement is! InterfaceElement) {
     return false;
   }

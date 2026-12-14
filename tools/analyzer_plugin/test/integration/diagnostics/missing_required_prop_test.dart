@@ -432,9 +432,9 @@ class MissingRequiredPropTest_Forwarding extends MissingRequiredPropTest {
         late String required_legacyBaseProps;
       }
       class LegacyBaseProps extends _$LegacyBaseProps with
-          // ignore: undefined_identifier, mixin_of_non_class
+          // ignore: undefined_unqualified_name_read, mixin_of_non_class
           _$LegacyBasePropsAccessorsMixin { 
-          // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+          // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
           static const PropsMeta meta = _$metaForLegacyBaseProps;
         }
       @Component()
@@ -448,9 +448,9 @@ class MissingRequiredPropTest_Forwarding extends MissingRequiredPropTest {
       @Props()
       class _$LegacyProps extends LegacyBaseProps {}
       class LegacyProps extends _$LegacyProps with 
-          // ignore: undefined_identifier, mixin_of_non_class
+          // ignore: undefined_unqualified_name_read, mixin_of_non_class
           _$LegacyPropsAccessorsMixin { 
-          // ignore: undefined_identifier, const_initialized_with_non_constant_value, invalid_assignment
+          // ignore: undefined_unqualified_name_read, const_initialized_with_non_constant_value, invalid_assignment
           static const PropsMeta meta = _$metaForLegacyProps;
         }
     ''';

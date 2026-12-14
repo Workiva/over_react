@@ -8,8 +8,7 @@ import 'package:test/test.dart';
 import '../matchers.dart';
 import 'server_plugin_contributor_test_base.dart';
 
-// ignore: implementation_imports
-export 'package:analyzer/src/generated/source.dart' show Source;
+export 'package:analyzer/source/source.dart' show Source;
 
 /// Test base for integration tests that exercise a single diagnostic
 /// contributor.
@@ -193,7 +192,7 @@ abstract class DiagnosticTestBase extends ServerPluginContributorTestBase {
         .convertAnalysisErrors(
           result.errors.toList(),
           lineInfo: result.lineInfo,
-          options: result.session.analysisContext.analysisOptions,
+          options: result.session.analysisContext.getAnalysisOptionsForFile(result.file),
         )
         .where((e) => errorFilter(e, isFromPlugin: false))
         .toList();

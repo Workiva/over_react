@@ -37,7 +37,7 @@ void main() {
         // ignore: uri_has_not_been_generated
         part '$testName.over_react.g.dart';
         
-        UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_identifier, invalid_assignment
+        UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_unqualified_name_read, invalid_assignment
         
         mixin FooProps on UiProps {}
         
@@ -53,7 +53,7 @@ void main() {
         // ignore: uri_has_not_been_generated
         part '$testName.not_over_react.g.dart';
         
-        UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_identifier, invalid_assignment
+        UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_unqualified_name_read, invalid_assignment
         
         mixin FooProps on UiProps {}
         
@@ -66,7 +66,7 @@ void main() {
       sourceWithNoPart = '''
         import 'package:over_react/over_react.dart';
       
-        UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_identifier, invalid_assignment
+        UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_unqualified_name_read, invalid_assignment
       
         mixin FooProps on UiProps {}
       
@@ -246,7 +246,7 @@ void main() {
             // ignore: uri_has_not_been_generated
             part 'other.not_over_react.g.dart';
             
-            UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_identifier, invalid_assignment
+            UiFactory<FooProps> Foo = _\$Foo; // ignore: undefined_unqualified_name_read, invalid_assignment
             
             mixin FooProps on UiProps {}
             

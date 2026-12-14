@@ -289,7 +289,7 @@ class ConstantEvaluator extends GeneralizingAstVisitor<Object?> {
   Object? visitParenthesizedExpression(ParenthesizedExpression node) => node.expression.accept<Object?>(this);
 
   @override
-  Object? visitPrefixedIdentifier(PrefixedIdentifier node) => _getConstantValue(node.staticElement);
+  Object? visitPrefixedIdentifier(PrefixedIdentifier node) => _getConstantValue(node.element);
 
   @override
   Object? visitPrefixExpression(PrefixExpression node) {
@@ -326,11 +326,11 @@ class ConstantEvaluator extends GeneralizingAstVisitor<Object?> {
       return node.realTarget.accept<Object?>(this);
     }
 
-    final constantValue = _getConstantValue(node.propertyName.staticElement);
+    final constantValue = _getConstantValue(node.propertyName.element);
     if (constantValue != NOT_A_CONSTANT) return constantValue;
 
-    final targetparentPotentialConstant = node.target?.tryCast<PropertyAccess>()?.propertyName.staticElement ??
-        node.target?.tryCast<Identifier>()?.staticElement;
+    final targetparentPotentialConstant = node.target?.tryCast<PropertyAccess>()?.propertyName.element ??
+        node.target?.tryCast<Identifier>()?.element;
     if (targetparentPotentialConstant != null) {
       final targetValue = _tryComputeConstantValue(targetparentPotentialConstant);
       if (targetValue != null) {
@@ -369,7 +369,7 @@ class ConstantEvaluator extends GeneralizingAstVisitor<Object?> {
   }
 
   @override
-  Object? visitSimpleIdentifier(SimpleIdentifier node) => _getConstantValue(node.staticElement);
+  Object? visitSimpleIdentifier(SimpleIdentifier node) => _getConstantValue(node.element);
 
   @override
   Object? visitSimpleStringLiteral(SimpleStringLiteral node) => node.value;

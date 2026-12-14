@@ -267,8 +267,8 @@ class MissingRequiredPropDiagnostic extends ComponentUsageDiagnosticContributor 
         continue;
       }
 
-      // Late required prop validation is only enabled for props classes that have migrated to null safety.
-      if (propsClassElement.library.isNonNullableByDefault || requiredness != PropRequiredness.late) {
+      // Late required prop validation is always enabled now that all code is null-safe.
+      {
         await collector.addErrorWithFix(
           _codeForRequiredness(requiredness),
           result.locationFor(usage.builder),
@@ -290,7 +290,7 @@ class MissingRequiredPropDiagnostic extends ComponentUsageDiagnosticContributor 
         if (debugSuppressedRequiredPropsDueToForwarding.isNotEmpty) {
           final propsNamesByClassName = <String?, Set<String>>{};
           for (final field in debugSuppressedRequiredPropsDueToForwarding) {
-            propsNamesByClassName.putIfAbsent(field.enclosingElement.name, () => {}).add(field.name);
+            propsNamesByClassName.putIfAbsent(field.enclosingElement.name, () => {}).add(field.name!);
           }
           message.write('Required props set only via forwarding: ${prettyPrint(propsNamesByClassName)}');
         } else {}

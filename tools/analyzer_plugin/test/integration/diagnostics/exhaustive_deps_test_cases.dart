@@ -66,7 +66,7 @@ final Map<String, List<Map<String, Object>>> tests = {
       'code': r'''
         final MyComponent = uiFunction<TestProps>((_) {
           useEffect(() {
-            // ignore: undefined_identifier
+            // ignore: undefined_unqualified_name_read
             print(props.foo);
           }, []);
         }, null);
@@ -2376,7 +2376,7 @@ final Map<String, List<Map<String, Object>>> tests = {
           final local = someFunc();
           useEffect(() {
             print(local);
-            // ignore: undefined_identifier, not_iterable_spread
+            // ignore: undefined_unqualified_name_read, not_iterable_spread
           }, [local, ...dependencies]);
         }, null);
       ''',
@@ -3266,7 +3266,7 @@ final Map<String, List<Map<String, Object>>> tests = {
           over_react.useMemo(() {
             print(props.bar);
           }, []);
-          // ignore: undefined_function
+          // ignore: undefined_prefixed_name_read
           over_react.notReactiveHook(() {
             print(props.bar);
           }, []);
@@ -3299,7 +3299,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3334,7 +3334,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3369,7 +3369,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3404,7 +3404,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3439,7 +3439,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3474,7 +3474,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useMemo(() {
                     print(props.bar);
                   }, [props.bar]);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.notReactiveHook(() {
                     print(props.bar);
                   }, []);
@@ -3497,7 +3497,7 @@ final Map<String, List<Map<String, Object>>> tests = {
           over_react.useEffect(() {
             print(props.bar);
           }, []);
-          // ignore: undefined_function
+          // ignore: undefined_prefixed_name_read
           over_react.useCustomEffect(() {
             print(props.bar);
           }, []);
@@ -3524,7 +3524,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, []);
@@ -3550,7 +3550,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, []);
@@ -3576,7 +3576,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, [props.bar]);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, []);
@@ -3602,7 +3602,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                   over_react.useEffect(() {
                     print(props.bar);
                   }, []);
-                  // ignore: undefined_function
+                  // ignore: undefined_prefixed_name_read
                   over_react.useCustomEffect(() {
                     print(props.bar);
                   }, [props.bar]);
@@ -6574,7 +6574,7 @@ final Map<String, List<Map<String, Object>>> tests = {
             fetchData();
             // This case specifically involves an undefined name as a result of
             // moving a function (fetchData) into callback.
-            // ignore: undefined_identifier
+            // ignore: undefined_unqualified_name_read
           }, [fetchData]);
         }, null);
       ''',
@@ -6592,7 +6592,7 @@ final Map<String, List<Map<String, Object>>> tests = {
                     fetchData();
                     // This case specifically involves an undefined name as a result of
                     // moving a function (fetchData) into callback.
-                    // ignore: undefined_identifier
+                    // ignore: undefined_unqualified_name_read
                   }, []);
                 }, null);
               ''',

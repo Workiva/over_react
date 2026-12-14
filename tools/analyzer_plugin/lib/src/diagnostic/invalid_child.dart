@@ -67,25 +67,25 @@ class InvalidChildDiagnostic extends ComponentUsageDiagnosticContributor {
   @override
   computeErrorsForUsage(result, collector, usage) async {
     for (final argument in usage.node.argumentList.arguments) {
-      await validateReactChildType(argument.staticType, result.typeSystem, result.typeProvider,
+      final argumentExpr = argument.argumentExpression;
+      await validateReactChildType(argumentExpr.staticType, result.typeSystem, result.typeProvider,
           onInvalidType: (invalidType) async {
-        final location = result.locationFor(argument);
-        final withNullability = result.libraryElement.isNonNullableByDefault;
+        final location = result.locationFor(argumentExpr);
 
-        if (couldBeMissingBuilderInvocation(argument)) {
+        if (couldBeMissingBuilderInvocation(argumentExpr)) {
           await collector.addErrorWithFix(
             code,
             location,
-            errorMessageArgs: [invalidType.getDisplayString(withNullability: withNullability), missingBuilderMessageSuffix],
+            errorMessageArgs: [invalidType.getDisplayString(), missingBuilderMessageSuffix],
             fixKind: addBuilderInvocationFix,
             computeFix: () => buildFileEdit(result, (builder) {
-              buildMissingInvocationEdits(argument, builder);
+              buildMissingInvocationEdits(argumentExpr, builder);
             }),
           );
         } else if (invalidType is FunctionType || invalidType.isDartCoreFunction) {
           // Functions can be used as children
         } else {
-          collector.addError(code, location, errorMessageArgs: [invalidType.getDisplayString(withNullability: withNullability)]);
+          collector.addError(code, location, errorMessageArgs: [invalidType.getDisplayString()]);
         }
       });
     }
@@ -100,7 +100,7 @@ Future<void> validateReactChildType(DartType? type, TypeSystem typeSystem, TypeP
   final nonNullType = typeSystem.promoteToNonNull(type);
   // Couldn't be resolved to anything more specific; `Object` might be
   // problematic in some cases, but would have too many false positives.
-  if (nonNullType.isDynamic || nonNullType.isDartCoreObject) return;
+  if (nonNullType is DynamicType || nonNullType.isDartCoreObject) return;
   if (nonNullType.isReactElement) return;
   if (nonNullType.isDartCoreString) return;
   // isSubtypeOf to handle num, int, and double

@@ -19,8 +19,8 @@ mixin RedrawCounterMixin<T extends UiProps> on UiComponent2<T> {
 
   @override
   @mustCallSuper
-  void componentDidUpdate(_, __, [___]) {
-    super.componentDidUpdate(_, __, ___);
+  void componentDidUpdate(prevProps, prevState, [snapshot]) {
+    super.componentDidUpdate(prevProps, prevState, snapshot);
 
     redrawCount++;
     if (redrawCount < _desiredRedrawCount) {

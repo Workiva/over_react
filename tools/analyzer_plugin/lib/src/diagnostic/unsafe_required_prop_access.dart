@@ -111,7 +111,7 @@ class UnsafeRequiredPropAccessDiagnostic extends DiagnosticContributor {
     // the very common case of `props.` being accessed multiple times within a component.
     final _cacheByElement = <Element, bool>{};
     bool cachedIsComponentProps(Expression target) {
-      final element = target.tryCast<Identifier>()?.staticElement;
+      final element = target.tryCast<Identifier>()?.element;
       return element != null
           ? _cacheByElement.putIfAbsent(element, () => isPropsFromRender(target))
           : isPropsFromRender(target);
@@ -175,9 +175,9 @@ bool _isProbablyWithinMemoAreEqualFunction(LateRequiredPropRead read) {
 
   final functionParent = functionExpression.parent;
 
-  if (functionParent is NamedExpression) {
-    return functionParent.name.label.name == 'areEqual' &&
-        functionParent.parent.tryCast<ArgumentList>()?.parent?.tryCast<MethodInvocation>()?.methodName.name == 'memo';
+  if (functionParent is NamedArgument) {
+    return functionParent.name.lexeme == 'areEqual' &&
+        functionParent.parent?.tryCast<ArgumentList>()?.parent?.tryCast<MethodInvocation>()?.methodName.name == 'memo';
   }
 
   // Consumers commonly split out the areEqual function.
@@ -211,8 +211,8 @@ final _memoAreEqualNamePattern = RegExp(r'[aA]reEqual');
 bool _isPropsSafeUtilityMethodArg(Expression target) {
   if (target is! Identifier) return false;
 
-  final staticElement = target.staticElement;
-  if (staticElement is! ParameterElement) return false;
+  final staticElement = target.element;
+  if (staticElement is! FormalParameterElement) return false;
 
   final parameter = lookUpParameter(staticElement, target.root);
   if (parameter == null) return false;
@@ -272,10 +272,10 @@ bool _conditionGuaranteesContainsProp(Expression condition, LateRequiredPropRead
   }
 }
 
-/// Returns whether [a] and [b] are both identifiers that have the same non-null [Identifier.staticElement].
+/// Returns whether [a] and [b] are both identifiers that have the same non-null [Identifier.element].
 bool _hasSameNonNullStaticElement(Expression? a, Expression? b) {
-  final elementA = a.tryCast<Identifier>()?.staticElement;
-  final elementB = b.tryCast<Identifier>()?.staticElement;
+  final elementA = a.tryCast<Identifier>()?.element;
+  final elementB = b.tryCast<Identifier>()?.element;
   return elementA != null && elementB != null && elementA == elementB;
 }
 
@@ -324,7 +324,7 @@ class LateRequiredPropReadVisitor extends RecursiveAstVisitor<void> {
   void visitPropertyAccess(PropertyAccess node) {
     super.visitPropertyAccess(node);
 
-    final staticElement = node.propertyName.staticElement ?? _getElementFromParentAssignment(node);
+    final staticElement = node.propertyName.element ?? _getElementFromParentAssignment(node);
     if (staticElement == null) return;
 
     _handlePrefixedOrPropertyAccess(
@@ -339,7 +339,7 @@ class LateRequiredPropReadVisitor extends RecursiveAstVisitor<void> {
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
     super.visitPrefixedIdentifier(node);
 
-    final staticElement = node.identifier.staticElement ?? _getElementFromParentAssignment(node);
+    final staticElement = node.identifier.element ?? _getElementFromParentAssignment(node);
     if (staticElement == null) return;
 
     _handlePrefixedOrPropertyAccess(
@@ -365,7 +365,7 @@ class LateRequiredPropReadVisitor extends RecursiveAstVisitor<void> {
     final realTarget = node.realTarget;
     if (realTarget == null) return;
 
-    final staticElement = node.methodName.staticElement;
+    final staticElement = node.methodName.element;
     if (staticElement == null) return;
 
     _handlePrefixedOrPropertyAccess(
@@ -414,7 +414,7 @@ bool _isLateRequiredProp(FieldElement propertyElement) {
   // Short-circuit earlier using the name so we can avoid unnecessarily computing allSuperTypes in `.isPropsClass`.
   // v4 boilerplate props mixins must end with either "Props" or "PropsMixin",
   // and most legacy classes also match this convention.
-  if (!enclosingClass.name.contains('Props') || !enclosingClass.isPropsClass) {
+  if (!(enclosingClass.name?.contains('Props') ?? false) || !enclosingClass.isPropsClass) {
     return false;
   }
 

@@ -88,7 +88,7 @@ void main() {
 class AnalysisOptionsConfigurationTest extends ServerPluginContributorTestBase {
   final String? _yamlContents;
 
-  AnalysisOptionsConfigurationTest({String? yamlContents}) : _yamlContents = yamlContents;
+  AnalysisOptionsConfigurationTest({this._yamlContents});
 
   @override
   String? get analysisOptionsYamlContents => _yamlContents;

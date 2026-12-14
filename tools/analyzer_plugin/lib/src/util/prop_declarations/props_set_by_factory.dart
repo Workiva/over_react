@@ -12,8 +12,8 @@ import 'package:over_react_analyzer_plugin/src/util/util.dart';
 /// For example, `Foo` in `(Foo()..id = 'id')()`, or `someFactory` in `someFactory()()`.
 Element? getFactoryElement(Expression factoryReference) {
   factoryReference = factoryReference.unParenthesized;
-  if (factoryReference is Identifier) return factoryReference.staticElement;
-  if (factoryReference is PropertyAccess) return factoryReference.propertyName.staticElement;
+  if (factoryReference is Identifier) return factoryReference.element;
+  if (factoryReference is PropertyAccess) return factoryReference.propertyName.element;
 
   return null;
 }
@@ -40,25 +40,20 @@ Element? getFactoryElement(Expression factoryReference) {
 Set<String>? getPropsSetByFactory(Element factoryElement) {
   // Normalize synthetic getters to the non-synthetic field that declares them,
   // otherwise `nameOffset` will be `-1` below.
-  if (factoryElement.isSynthetic) {
-    factoryElement = factoryElement.nonSynthetic;
-  }
+  factoryElement = factoryElement.nonSynthetic;
 
-  // We'll use the name offset/length to find the AST node that declares this element.
-  final factoryNameOffset = factoryElement.nameOffset;
-  if (factoryNameOffset == -1) return null;
+  final factoryNameOffset = factoryElement.firstFragment.nameOffset;
+  if (factoryNameOffset == null || factoryNameOffset == -1) return null;
 
-  final factoryNameLength = factoryElement.nameLength;
+  final factoryNameLength = factoryElement.name?.length ?? 0;
   if (factoryNameLength == 0) return null;
 
-  //
-  // Get the AST for the file that declares factoryElement.
+  final factoryLibraryFragment = factoryElement.firstFragment.libraryFragment;
+  if (factoryLibraryFragment == null) return null;
 
-  final factoryFileSource = factoryElement.source;
-  if (factoryFileSource == null) return null;
-
-  final session = factoryElement.session;
-  if (session == null) return null;
+  final factoryFileSource = factoryLibraryFragment.source;
+  // Use the library's session, since some elements (e.g., local functions) don't have one of their own.
+  final session = factoryLibraryFragment.element.session;
 
   // We don't need resolved AST, so get unresolved AST with getParsedUnit since it's synchronous.
   // Unfortunately it looks like there's no caching in the current implementation, so this will parse the file from

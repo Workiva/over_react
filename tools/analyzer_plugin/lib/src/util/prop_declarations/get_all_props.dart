@@ -30,7 +30,7 @@ List<FieldElement> getAllProps(InterfaceElement propsElement) {
   // This check is only necessary to retrieve props when [propsElement] is itself a legacy mixin, and not when legacy
   // props mixins are encountered below as supertypes.
   final inheritsFromUiProps = uiPropsElement != null;
-  late final isPropsMixin = propsElement.metadata.any(_isPropsMixinAnnotation);
+  late final isPropsMixin = propsElement.metadata.annotations.any(_isPropsMixinAnnotation);
   if (!inheritsFromUiProps && !isPropsMixin) {
     return [];
   }
@@ -44,15 +44,15 @@ List<FieldElement> getAllProps(InterfaceElement propsElement) {
     if (uiPropsAndSupertypeElements?.contains(interface) ?? false) continue;
 
     // Filter out generated accessors mixins for legacy concrete props classes.
-    late final isFromGeneratedFile = interface.source.uri.path.endsWith('.over_react.g.dart');
-    if (interface.name.endsWith('AccessorsMixin') && isFromGeneratedFile) {
+    late final isFromGeneratedFile = interface.firstFragment.libraryFragment.source.uri.path.endsWith('.over_react.g.dart');
+    if ((interface.name ?? '').endsWith('AccessorsMixin') && isFromGeneratedFile) {
       continue;
     }
 
     final isMixinBasedPropsMixin =
         interface is MixinElement && interface.superclassConstraints.any((s) => s.element.name == 'UiProps');
     late final isLegacyPropsOrPropsMixinConsumerClass =
-        !isFromGeneratedFile && interface.metadata.any(_isOneOfThePropsAnnotations);
+        !isFromGeneratedFile && interface.metadata.annotations.any(_isOneOfThePropsAnnotations);
 
     if (!isMixinBasedPropsMixin && !isLegacyPropsOrPropsMixinConsumerClass) {
       continue;
@@ -60,9 +60,9 @@ List<FieldElement> getAllProps(InterfaceElement propsElement) {
 
     for (final field in interface.fields) {
       if (field.isStatic) continue;
-      if (field.isSynthetic) continue;
+      if (!field.isOriginDeclaration) continue;
 
-      final accessorAnnotation = _getAccessorAnnotation(field.metadata);
+      final accessorAnnotation = _getAccessorAnnotation(field.metadata.annotations);
       final isNoGenerate =
           accessorAnnotation?.computeConstantValue()?.getField('doNotGenerate')?.toBoolValue() ?? false;
       if (isNoGenerate) continue;

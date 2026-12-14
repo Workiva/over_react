@@ -47,7 +47,7 @@ class ToggleComponentStatefulness extends AssistContributorBase with ComponentDe
     await super.computeAssists(request, collector);
     if (!setupCompute() || !initializeAssistApi(request.result.content)) return;
 
-    newComponentBaseClass = _getNewBase(componentSupertypeNode.nameLexeme);
+    newComponentBaseClass = _getNewBase(componentSupertypeNode.name.lexeme);
 
     // If there is no known corresponding base class, short circuit.
     if (newComponentBaseClass == null) return;
@@ -62,7 +62,7 @@ class ToggleComponentStatefulness extends AssistContributorBase with ComponentDe
   Future<void> _addStatefulness() async {
     final sourceChange = await buildFileEdit(request.result, (builder) {
       final defaultProps = componentDeclaration!.component.nodeHelper.members.firstWhereOrNull((member) {
-        return member is MethodDeclaration && member.declaredElement!.name == 'defaultProps';
+        return member is MethodDeclaration && member.declaredFragment?.element.name == 'defaultProps';
       });
 
       const indent = '  ';
@@ -95,7 +95,7 @@ class ToggleComponentStatefulness extends AssistContributorBase with ComponentDe
   Future<void> _removeStatefulness() async {
     final sourceChange = await buildFileEdit(request.result, (builder) {
       final initialState = componentDeclaration!.component.nodeHelper.members.firstWhereOrNull((member) {
-        return member is MethodDeclaration && member.declaredElement!.name == 'initialState';
+        return member is MethodDeclaration && member.declaredFragment?.element.name == 'initialState';
       });
 
       builder.addDeletion(componentSourceFile.getEncompassingRangeFor(state!.either.nodeHelper.node));
