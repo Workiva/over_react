@@ -1,6 +1,6 @@
 # OverReact Changelog
 
-## Unreleased
+## 5.10.0
 - Update Dart SDK constraint to `^3.13.0`
 - Analyzer plugin: upgrade to `analyzer: ^14.7.0` (latest), supporting projects with newer Dart language versions
     - Note: since legacy analyzer plugins have an isolated dependency tree, this can be used in any project regardless of its resolved `analyzer` version. 
