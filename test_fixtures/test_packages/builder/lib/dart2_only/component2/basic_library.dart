@@ -1,4 +1,3 @@
-//@dart=2.11
 /// A very basic library to test generation on files which are part of a library
 library basic.library;
 

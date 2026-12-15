@@ -1,4 +1,3 @@
-//@dart=2.11
 import 'package:over_react/over_react.dart';
 
 part 'props_mixin.over_react.g.dart';
@@ -10,7 +9,7 @@ abstract class ExamplePropsMixinClass implements UiProps {
 
   static const PropsMeta meta = _$metaForExamplePropsMixinClass;
 
-  String propMixin1;
+  String? propMixin1;
 }
 
 @PropsMixin()
@@ -21,6 +20,6 @@ abstract class MixesInOtherMixinMixin<T extends Iterable, U>
 
   static const PropsMeta meta = _$metaForMixesInOtherMixinMixin;
 
-  String otherPropMixin;
+  String? otherPropMixin;
 }
 

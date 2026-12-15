@@ -1,8 +1,7 @@
-//@dart=2.11
 part of basic.library;
 
 mixin SuperPartOfLibPropsMixin on UiProps {
-  String superProp;
+  String? superProp;
 }
 
 abstract class SuperPartOfLibComponent<T extends SuperPartOfLibPropsMixin> extends UiComponent2<T> {
@@ -22,7 +21,7 @@ UiFactory<SubPartOfLibProps> SubPartOfLib = _$SubPartOfLib; // ignore: undefined
 class SubPartOfLibProps = UiProps with SuperPartOfLibPropsMixin, SubPartOfLibPropsMixin;
 
 mixin SubPartOfLibPropsMixin on UiProps, SuperPartOfLibPropsMixin {
-  String subProp;
+  String? subProp;
 }
 
 class SubPartOfLibComponent extends SuperPartOfLibComponent<SubPartOfLibProps> {

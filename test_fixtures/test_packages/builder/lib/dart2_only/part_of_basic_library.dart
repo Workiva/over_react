@@ -1,4 +1,3 @@
-//@dart=2.11
 part of basic.library;
 
 @Factory()
@@ -9,19 +8,19 @@ class _$BasicPartOfLibProps extends UiProps
     with ExamplePropsMixinClass {
 
   /// Test that doc comment is copied over.
-  String basicProp;
-  String basic1;
-  String basic2;
-  String basic3;
-  String basic4;
-  String basic5;
+  String? basicProp;
+  String? basic1;
+  String? basic2;
+  String? basic3;
+  String? basic4;
+  String? basic5;
 }
 
 @State()
 class _$BasicPartOfLibState extends UiState
     with ExampleStateMixinClass, $ExampleStateMixinClass {
 
-  String basicState;
+  String? basicState;
 }
 
 @Component()

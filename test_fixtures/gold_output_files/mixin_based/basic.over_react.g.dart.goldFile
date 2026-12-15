@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'basic.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 // React component factory implementation.
@@ -23,7 +22,7 @@ final $BasicComponentFactory = registerComponent2(
   parentType: null,
 );
 
-_$$BasicProps _$Basic([Map backingProps]) => _$$BasicProps(backingProps);
+_$$BasicProps _$Basic([Map? backingProps]) => _$$BasicProps(backingProps);
 // Concrete props implementation.
 //
 // Implements constructor and backing map, and links up to generated component factory.
@@ -33,7 +32,7 @@ class _$$BasicProps extends GeneratedUiProps with
  BasicProps,
  // If this generated mixin is undefined, it's likely because BasicProps is not a valid `mixin`-based props mixin, or because it is but the generated mixin was not imported. Check the declaration of BasicProps, and check that $BasicProps is exported/imported properly.
  $BasicProps {
-  _$$BasicProps([Map backingMap]) : super(backingMap);
+  _$$BasicProps([Map? backingMap]) : super(backingMap);
 
   /// Let `UiProps` internals know that this class has been generated.
   @override
@@ -57,12 +56,6 @@ class _$$BasicProps extends GeneratedUiProps with
   String $getPropKey(void Function(Map m) accessMap) => _$getPropKey$_$$BasicProps(accessMap, (map) => _$$BasicProps(map));
 
   @override
-  // ignore: must_call_super
-  validateRequiredProps() {
-    // Disable required prop validation, until this component is null safe, by not calling super.
-  }
-
-  @override
   Set<String> get requiredPropNamesToSkipValidation => const {'id', 'basicProp'};
 }
 /// An alias for [getPropKey] so it can be referenced within the props class impl
@@ -75,7 +68,7 @@ const _$getPropKey$_$$BasicProps = getPropKey;
 @Deprecated('This API is for use only within generated code.'
     ' Do not reference it in your code, as it may change at any time.')
 class _$BasicComponent extends BasicComponent {
-  _$$BasicProps _cachedTypedProps;
+  late _$$BasicProps _cachedTypedProps;
 
   @override
   _$$BasicProps get props => _cachedTypedProps;
@@ -94,10 +87,10 @@ class _$BasicComponent extends BasicComponent {
   }
 
   @override
-  _$$BasicProps typedPropsFactoryJs(JsBackedMap backingMap) => _$$BasicProps(backingMap);
+  _$$BasicProps typedPropsFactoryJs(JsBackedMap? backingMap) => _$$BasicProps(backingMap);
 
   @override
-  _$$BasicProps typedPropsFactory(Map backingMap) => _$$BasicProps(backingMap);
+  _$$BasicProps typedPropsFactory(Map? backingMap) => _$$BasicProps(backingMap);
 
   /// Let `UiComponent` internals know that this class has been generated.
   @override
@@ -126,31 +119,31 @@ mixin $BasicProps on BasicProps {
   @override
   @deprecated
   @requiredProp
-  String get basicProp => (props[_$key__basicProp__BasicProps] ?? null) as String;
+  String? get basicProp => (props[_$key__basicProp__BasicProps] ?? null) as String?;
   @override
   @deprecated
   @requiredProp
-  set basicProp(String value) => props[_$key__basicProp__BasicProps] = value;
+  set basicProp(String? value) => props[_$key__basicProp__BasicProps] = value;
   @override
-  String get basic1 => (props[_$key__basic1__BasicProps] ?? null) as String;
+  String? get basic1 => (props[_$key__basic1__BasicProps] ?? null) as String?;
   @override
-  set basic1(String value) => props[_$key__basic1__BasicProps] = value;
+  set basic1(String? value) => props[_$key__basic1__BasicProps] = value;
   @override
-  String get basic2 => (props[_$key__basic2__BasicProps] ?? null) as String;
+  String? get basic2 => (props[_$key__basic2__BasicProps] ?? null) as String?;
   @override
-  set basic2(String value) => props[_$key__basic2__BasicProps] = value;
+  set basic2(String? value) => props[_$key__basic2__BasicProps] = value;
   @override
-  String get basic3 => (props[_$key__basic3__BasicProps] ?? null) as String;
+  String? get basic3 => (props[_$key__basic3__BasicProps] ?? null) as String?;
   @override
-  set basic3(String value) => props[_$key__basic3__BasicProps] = value;
+  set basic3(String? value) => props[_$key__basic3__BasicProps] = value;
   @override
-  String get basic4 => (props[_$key__basic4__BasicProps] ?? null) as String;
+  String? get basic4 => (props[_$key__basic4__BasicProps] ?? null) as String?;
   @override
-  set basic4(String value) => props[_$key__basic4__BasicProps] = value;
+  set basic4(String? value) => props[_$key__basic4__BasicProps] = value;
   @override
-  String get basic5 => (props[_$key__basic5__BasicProps] ?? null) as String;
+  String? get basic5 => (props[_$key__basic5__BasicProps] ?? null) as String?;
   @override
-  set basic5(String value) => props[_$key__basic5__BasicProps] = value;
+  set basic5(String? value) => props[_$key__basic5__BasicProps] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__basicProp__BasicProps = PropDescriptor(_$key__basicProp__BasicProps, isRequired: true);
   static const PropDescriptor _$prop__basic1__BasicProps = PropDescriptor(_$key__basic1__BasicProps);

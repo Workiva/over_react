@@ -1,4 +1,3 @@
-//@dart=2.11
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // ignore_for_file: deprecated_member_use_from_same_package, unnecessary_null_in_if_null_operators, prefer_null_aware_operators, invalid_use_of_visible_for_overriding_member
@@ -7,7 +6,7 @@ part of 'props_mixin.dart';
 // **************************************************************************
 // OverReactBuilder (package:over_react/src/builder.dart)
 //
-// Using nullSafety: false. {languageVersion: 2.11, source: libraryVersionComment}
+// Using nullSafety: true.  {languageVersion: 3.0, source: packageConfig, package: over_react__test__builder_tests}
 // **************************************************************************
 
 @deprecated
@@ -18,10 +17,10 @@ mixin ExamplePropsMixinClass implements _$ExamplePropsMixinClass {
   static const PropsMeta meta = _$metaForExamplePropsMixinClass;
   /// <!-- Generated from [_$ExamplePropsMixinClass.propMixin1] -->
   @override
-  String get propMixin1 => (props[_$key__propMixin1___$ExamplePropsMixinClass] ?? null) as String;
+  String? get propMixin1 => (props[_$key__propMixin1___$ExamplePropsMixinClass] ?? null) as String?;
   /// <!-- Generated from [_$ExamplePropsMixinClass.propMixin1] -->
   @override
-  set propMixin1(String value) => props[_$key__propMixin1___$ExamplePropsMixinClass] = value;
+  set propMixin1(String? value) => props[_$key__propMixin1___$ExamplePropsMixinClass] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__propMixin1___$ExamplePropsMixinClass = PropDescriptor(_$key__propMixin1___$ExamplePropsMixinClass);
   static const String _$key__propMixin1___$ExamplePropsMixinClass = 'ExamplePropsMixinClass.propMixin1';
@@ -43,10 +42,10 @@ mixin MixesInOtherMixinMixin<T extends Iterable, U> implements _$MixesInOtherMix
   static const PropsMeta meta = _$metaForMixesInOtherMixinMixin;
   /// <!-- Generated from [_$MixesInOtherMixinMixin.otherPropMixin] -->
   @override
-  String get otherPropMixin => (props[_$key__otherPropMixin___$MixesInOtherMixinMixin] ?? null) as String;
+  String? get otherPropMixin => (props[_$key__otherPropMixin___$MixesInOtherMixinMixin] ?? null) as String?;
   /// <!-- Generated from [_$MixesInOtherMixinMixin.otherPropMixin] -->
   @override
-  set otherPropMixin(String value) => props[_$key__otherPropMixin___$MixesInOtherMixinMixin] = value;
+  set otherPropMixin(String? value) => props[_$key__otherPropMixin___$MixesInOtherMixinMixin] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__otherPropMixin___$MixesInOtherMixinMixin = PropDescriptor(_$key__otherPropMixin___$MixesInOtherMixinMixin);
   static const String _$key__otherPropMixin___$MixesInOtherMixinMixin = 'MixesInOtherMixinMixin.otherPropMixin';
@@ -68,10 +67,10 @@ mixin _PrivateMixin implements _$_PrivateMixin {
   static const PropsMeta meta = _$metaFor_PrivateMixin;
   /// <!-- Generated from [_$_PrivateMixin.privatePropMixin] -->
   @override
-  String get privatePropMixin => (props[_$key__privatePropMixin___$_PrivateMixin] ?? null) as String;
+  String? get privatePropMixin => (props[_$key__privatePropMixin___$_PrivateMixin] ?? null) as String?;
   /// <!-- Generated from [_$_PrivateMixin.privatePropMixin] -->
   @override
-  set privatePropMixin(String value) => props[_$key__privatePropMixin___$_PrivateMixin] = value;
+  set privatePropMixin(String? value) => props[_$key__privatePropMixin___$_PrivateMixin] = value;
   /* GENERATED CONSTANTS */
   static const PropDescriptor _$prop__privatePropMixin___$_PrivateMixin = PropDescriptor(_$key__privatePropMixin___$_PrivateMixin);
   static const String _$key__privatePropMixin___$_PrivateMixin = '_PrivateMixin.privatePropMixin';
