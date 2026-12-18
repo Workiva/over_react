@@ -18,6 +18,7 @@ import 'dart:isolate';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart' show Severity;
 import 'package:build/build.dart';
 import 'package:path/path.dart' as p;
 import 'package:package_config/package_config.dart' as pc;
@@ -243,9 +244,12 @@ class OverReactBuilder extends Builder {
     if (result.errors.isEmpty) return result.unit;
 
     log.fine('Analysis errors encountered when parsing compilation unit for file "$id":');
-    // Warn and not severe in case parsing failed on an unrelated file due to an outdated
-    // analyzer version in this builder.
-    result.errors.forEach(log.warning);
+    result.errors
+        // Only emit errors; even built-in warnings are just noise, such as `doc_directive_unknown`.
+        .where((e) => e.severity == Severity.error)
+        // `log.warn` instead of `.severe` so we won't fail the build, in case parsing failed
+        // on an unrelated file due to an outdated analyzer version in this builder.
+        .forEach(log.warning);
 
     return result.unit;
   }
