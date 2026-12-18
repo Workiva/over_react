@@ -15,6 +15,8 @@
 @TestOn('vm')
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart' show Severity;
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -140,6 +142,32 @@ main() {
         () async {
       await checkWarningForFile('has_part_directive_missing_gen/with_declarations.dart',
           'An over_react part directive was found in lib/has_part_directive_missing_gen/with_declarations.dart, but no code was generated.');
+    });
+
+    group('logs analysis diagnostics from parsing', () {
+      test('for errors, as warnings that do not fail the build', () async {
+        await checkWarningForFile('analysis_diagnostics/parse_error.dart', "Expected to find ')'.");
+      });
+
+      test('but not for warnings', () async {
+        const sourceFilePath = 'analysis_diagnostics/parse_warning.dart';
+
+        // Sanity check that the fixture actually has warnings when parsed,
+        // so this test doesn't pass vacuously.
+        final parsedWarnings = parseString(
+          content: File(p.join(testPackagePath, 'lib', sourceFilePath)).readAsStringSync(),
+          throwIfDiagnostics: false,
+        ).errors.where((e) => e.severity == Severity.warning).toList();
+        expect(parsedWarnings, isNotEmpty);
+
+        final build = buildFile(sourceFilePath);
+        expect(build.exitCode, 0, reason: 'stdout: ${build.stdout}\nstderr: ${build.stderr}');
+        final buildOutput = '${build.stdout}${build.stderr}';
+        for (final warning in parsedWarnings) {
+          expect(buildOutput, isNot(contains(warning.diagnosticCode.lowerCaseUniqueName)));
+          expect(buildOutput, isNot(contains(warning.message)));
+        }
+      });
     });
 
     group('for backwards compatible boilerplate:', () {
